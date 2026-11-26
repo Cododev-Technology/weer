@@ -1,3 +1,4 @@
+import { parseForm } from "cpeak";
 import type {
   Cpeak,
   CpeakRequest as Request,
@@ -11,12 +12,33 @@ import User from "./controllers/user.js";
 import Url from "./controllers/url.js";
 import Payments from "./controllers/payments.js";
 import Analytics from "./controllers/analytics.js";
-
-// ------------------------------------------------ //
-// ************ AUTH ROUTES ************* //
-// ------------------------------------------------ //
+import Ai from "./controllers/ai.js";
+import OAuth from "./controllers/oauth.js";
+import { handleMcp } from "./ai/mcp.js";
 
 export default (app: Cpeak) => {
+  // ------------------------------------------------ //
+  // ************ AI ROUTES ************* //
+  // ------------------------------------------------ //
+
+  app.route("post", "/mcp", middlewares.requireApiKey, handleMcp);
+  app.route("get", "/mcp", middlewares.requireApiKey, handleMcp);
+  app.route("delete", "/mcp", middlewares.requireApiKey, handleMcp);
+
+  app.route("get", "/ai/keys", middlewares.requireAuth, Ai.listKeys);
+  app.route("post", "/ai/keys", middlewares.requireAuth, Ai.createKey);
+  app.route("delete", "/ai/keys/:id", middlewares.requireAuth, Ai.revokeKey);
+
+  app.route("get", "/.well-known/oauth-protected-resource", OAuth.protectedResource);
+  app.route("get", "/.well-known/oauth-protected-resource/mcp", OAuth.protectedResource);
+  app.route("get", "/.well-known/oauth-authorization-server", OAuth.authorizationServer);
+  app.route("get", "/oauth/consent", middlewares.requireAuth, OAuth.getConsent);
+  app.route("post", "/oauth/consent", middlewares.requireAuth, OAuth.answerConsent);
+  app.route("post", "/oauth/token", parseForm(), OAuth.token);
+
+  // ------------------------------------------------ //
+  // ************ AUTH ROUTES ************* //
+  // ------------------------------------------------ //
   app.route("get", "/auth/google", (req: Request, res: Response) => {
     res.redirect(buildAuthUrl());
   });
@@ -122,13 +144,34 @@ export default (app: Cpeak) => {
   // ------------------------------------------------ //
 
   // Get the url, shorten it and save to database
-  app.route("post", "/url", middlewares.isValidURL, middlewares.checkUrlSafety, middlewares.rateLimitUrl, Url.shorten);
+  app.route(
+    "post",
+    "/url",
+    middlewares.isValidURL,
+    middlewares.checkUrlSafety,
+    middlewares.rateLimitUrl,
+    Url.shorten
+  );
 
   // Change the type of a url (e.g. from default to custom). User can do this from the customization modal
-  app.route("patch", "/url/:id/type", middlewares.checkUrlOwnership, middlewares.rateLimitUrl, Url.changeUrlType);
+  app.route(
+    "patch",
+    "/url/:id/type",
+    middlewares.checkUrlOwnership,
+    middlewares.rateLimitUrl,
+    Url.changeUrlType
+  );
 
   // Update the destination URL of an existing shortened link
-  app.route("patch", "/url/:id/real-url", middlewares.checkUrlOwnership, middlewares.isValidURL, middlewares.checkUrlSafety, middlewares.rateLimitUrl, Url.updateRealUrl);
+  app.route(
+    "patch",
+    "/url/:id/real-url",
+    middlewares.checkUrlOwnership,
+    middlewares.isValidURL,
+    middlewares.checkUrlSafety,
+    middlewares.rateLimitUrl,
+    Url.updateRealUrl
+  );
 
   // Return the list of urls user has shortened
   app.route("get", "/url", Url.getUrls);
@@ -165,11 +208,26 @@ export default (app: Cpeak) => {
   app.route("delete", "/url/:id", middlewares.checkUrlOwnership, Url.remove);
 
   // Get stats for a single shortened link
-  app.route("get", "/url/:id/stats", middlewares.checkUrlOwnership, Url.getStats);
+  app.route(
+    "get",
+    "/url/:id/stats",
+    middlewares.checkUrlOwnership,
+    Url.getStats
+  );
 
   // Get the dashboard of a link: its clicks over time and its top countries, referrers and devices
-  app.route("get", "/url/:id/analytics", middlewares.checkUrlOwnership, Analytics.getAnalytics);
+  app.route(
+    "get",
+    "/url/:id/analytics",
+    middlewares.checkUrlOwnership,
+    Analytics.getAnalytics
+  );
 
   // Download the views of a link as a CSV, JSON or SQL file, without the IP addresses
-  app.route("get", "/url/:id/views/export", middlewares.checkUrlOwnership, Analytics.exportViews);
+  app.route(
+    "get",
+    "/url/:id/views/export",
+    middlewares.checkUrlOwnership,
+    Analytics.exportViews
+  );
 };

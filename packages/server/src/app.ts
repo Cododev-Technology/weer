@@ -8,6 +8,7 @@ import helmet from "helmet";
 import keys from "./config/keys.js";
 import apiRouter from "./router.js";
 import { DB } from "./database/index.js";
+import middlewares from "./middlewares.js";
 
 const logsPath = new URL("../logs", import.meta.url).pathname;
 
@@ -98,6 +99,8 @@ app.beforeEach(async (req, res, next) => {
   next();
 });
 
+app.beforeEach(middlewares.authenticateApiKey);
+
 // Logging middleware (REQUEST_LOG=false turns it off, for the load tests)
 if (keys.requestLog) {
   app.beforeEach(
@@ -132,6 +135,12 @@ app.route("get", "/pricing", (req: Request, res: Response) => {
 
 app.route("get", "/checkout", (req: Request, res: Response) => {
   res.sendFile(path.join(publicPath, "./checkout.html"), "text/html");
+});
+
+app.route("get", "/oauth/authorize", (req: Request, res: Response) => {
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.sendFile(path.join(publicPath, "./consent.html"), "text/html");
 });
 
 // ------ API Routes ------ //

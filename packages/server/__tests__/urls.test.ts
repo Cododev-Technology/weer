@@ -17,7 +17,7 @@ describe("Listing the URLs", () => {
     assert.strictEqual(res.statusCode, 200);
     assert.strictEqual(
       res.text,
-      JSON.stringify({ urls: [], domain: keys.domain })
+      JSON.stringify({ urls: [], total: 0, domain: keys.domain, username: null })
     );
   });
 
@@ -29,7 +29,12 @@ describe("Listing the URLs", () => {
     const res = await agent.get("/url");
 
     assert.strictEqual(res.statusCode, 200);
-    assert.deepStrictEqual(res.body, { urls: [], domain: keys.domain });
+    assert.deepStrictEqual(res.body, {
+      urls: [],
+      total: 0,
+      domain: keys.domain,
+      username: null,
+    });
   });
 
   it("should return the links of the session, newest first", async () => {
@@ -44,9 +49,10 @@ describe("Listing the URLs", () => {
     assert.strictEqual(res.statusCode, 200);
 
     // Digit codes come with the dates they were assigned and expire at
-    const [first] = res.body.urls;
+    const [first, second] = res.body.urls;
     assert.match(first.assigned_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
     assert.ok(Math.abs(new Date(first.assigned_at).getTime() - Date.now()) < 60_000);
+    assert.ok(Math.abs(new Date(second.created_at).getTime() - Date.now()) < 60_000);
 
     // The values that are null in the database are left out
     assert.strictEqual(
@@ -60,15 +66,19 @@ describe("Listing the URLs", () => {
             code: digit.body.code,
             assigned_at: first.assigned_at,
             expires_at: digit.body.expiresAt,
+            created_at: first.created_at,
           },
           {
             id: classic.body.URLId,
             real_url: URL,
             link_type: "classic",
             code: classic.body.code,
+            created_at: second.created_at,
           },
         ],
+        total: 2,
         domain: keys.domain,
+        username: null,
       })
     );
   });
@@ -90,6 +100,7 @@ describe("Listing the URLs", () => {
       "code",
       "assigned_at",
       "expires_at",
+      "created_at",
     ]);
     assert.strictEqual(res.body.urls[0].code, "0");
     assert.strictEqual(res.body.urls[0].link_type, "ultra");
@@ -109,7 +120,97 @@ describe("Listing the URLs", () => {
     await stranger.get("/auth/status");
     const res = await stranger.get("/url");
 
-    assert.deepStrictEqual(res.body, { urls: [], domain: keys.domain });
+    assert.deepStrictEqual(res.body, {
+      urls: [],
+      total: 0,
+      domain: keys.domain,
+      username: null,
+    });
+  });
+
+  it("should give the active username of the user", async () => {
+    const agent = request.agent(app);
+    const user = await createUser(agent);
+    await DB.insert("usernames", { user_id: user.id, username: "joe", active: true });
+
+    const res = await agent.get("/url");
+
+    assert.strictEqual(res.body.username, "joe");
+  });
+
+  it("should search the destinations and the codes, whatever the letter case", async () => {
+    const agent = request.agent(app);
+    await createUser(agent);
+    await agent.post("/url").send({ url: URL, type: "classic" });
+    const youtube = await agent
+      .post("/url")
+      .send({ url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", type: "classic" });
+
+    const byUrl = await agent.get("/url").query({ search: "YouTube" });
+    const byCode = await agent.get("/url").query({ search: youtube.body.code });
+
+    assert.deepStrictEqual(byUrl.body.urls.map((u: any) => u.id), [youtube.body.URLId]);
+    assert.strictEqual(byUrl.body.total, 1);
+    assert.deepStrictEqual(byCode.body.urls.map((u: any) => u.id), [youtube.body.URLId]);
+  });
+
+  it("should not treat % and _ in a search as wildcards", async () => {
+    const agent = request.agent(app);
+    await createUser(agent);
+    await agent.post("/url").send({ url: URL, type: "classic" });
+
+    const res = await agent.get("/url").query({ search: "%" });
+
+    assert.deepStrictEqual(res.body.urls, []);
+    assert.strictEqual(res.body.total, 0);
+  });
+
+  it("should only return the links created in a date range", async () => {
+    const agent = request.agent(app);
+    await createUser(agent);
+    const old = await agent.post("/url").send({ url: URL, type: "classic" });
+    await agent.post("/url").send({ url: URL + "/issues", type: "classic" });
+    await DB.query("UPDATE urls SET created_at = '2025-03-15' WHERE id = $1", [old.body.URLId]);
+
+    const lastYear = await agent
+      .get("/url")
+      .query({ since: "2025-01-01", before: "2026-01-01" });
+
+    assert.deepStrictEqual(lastYear.body.urls.map((u: any) => u.id), [old.body.URLId]);
+    assert.strictEqual(lastYear.body.total, 1);
+  });
+
+  it("should page the links and still count all of them", async () => {
+    const agent = request.agent(app);
+    await createUser(agent);
+    for (let i = 0; i < 5; i++) {
+      await agent.post("/url").send({ url: `${URL}/${i}`, type: "classic" });
+    }
+
+    const page = await agent.get("/url").query({ limit: 2, offset: 2 });
+
+    assert.deepStrictEqual(
+      page.body.urls.map((u: any) => u.real_url),
+      [`${URL}/2`, `${URL}/1`]
+    );
+    assert.strictEqual(page.body.total, 5);
+  });
+
+  it("should refuse a query it can't use", async () => {
+    const agent = request.agent(app);
+    await createUser(agent);
+
+    for (const query of [
+      { limit: "0" },
+      { limit: "101" },
+      { limit: "abc" },
+      { offset: "-1" },
+      { since: "not a date" },
+      { search: "x".repeat(201) },
+    ]) {
+      const res = await agent.get("/url").query(query);
+      assert.strictEqual(res.statusCode, 400, JSON.stringify(query));
+    }
   });
 });
 

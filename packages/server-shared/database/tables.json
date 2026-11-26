@@ -13,10 +13,14 @@
     "email_codes",
     "tokens",
     "payments",
+    "ai_audit_log",
+    "api_keys",
     "users"
   ],
   "create": [
     "users",
+    "api_keys",
+    "ai_audit_log",
     "tokens",
     "payments",
     "email_codes",

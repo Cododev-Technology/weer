@@ -12,6 +12,7 @@ import Username from "./Username";
 import EditRealUrlModal from "./EditRealUrl";
 import LinkStatsModal from "./LinkStats";
 import AccountModal from "./AccountModal";
+import AiModal from "./AiModal";
 import CreditsModal from "./CreditsModal";
 import SignUpModal from "./SignUp";
 import VerifyEmailModal from "./VerifyEmail";
@@ -86,6 +87,9 @@ export const GlobalModalRenderer = ({
 
     case "account":
       return <AccountModal open onClose={closeModal} />;
+
+    case "ai":
+      return <AiModal open onClose={closeModal} />;
 
     case "credits":
       return <CreditsModal open onClose={closeModal} />;

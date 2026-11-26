@@ -1,0 +1,288 @@
+@use "../abstracts/variables" as *;
+
+.ai-modal {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  margin: -1.6rem -1.8rem;
+
+  @media only screen and (max-width: 51.25em) {
+    grid-template-columns: 1fr;
+  }
+
+  &__info {
+    padding: 2.2rem;
+    background-color: #f7f9fb;
+    border-right: 1px solid #e8ecef;
+
+    @media only screen and (max-width: 51.25em) {
+      border-right: none;
+      border-bottom: 1px solid #e8ecef;
+    }
+  }
+
+  &__main {
+    padding: 2.2rem 2.4rem 2.4rem;
+  }
+
+  &__heading {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #333;
+
+    &:not(:first-child) {
+      margin-top: 2.2rem;
+    }
+  }
+
+  &__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1.4rem;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+  }
+
+  &__step-number {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background-color: $color-white;
+    border: 1px solid $color-grey-light-3;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: $color-default;
+  }
+
+  &__step--done &__step-number {
+    background-color: $color-green;
+    border-color: $color-green;
+    color: $color-white;
+  }
+
+  &__step--current {
+    font-weight: 700;
+  }
+
+  &__code {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0.6rem 0.6rem 1.2rem;
+    background-color: $color-white;
+    border: 1px solid #e3e8ed;
+    border-radius: 0.8rem;
+
+    code,
+    pre {
+      flex: 1;
+      margin: 0;
+      font-family: monospace;
+      font-size: 1.3rem;
+      color: #333;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    &--dark {
+      padding: 1rem 1rem 1rem 1.4rem;
+      background-color: #1e2235;
+      border-color: #1e2235;
+
+      code,
+      pre {
+        color: #e6e9f2;
+      }
+    }
+  }
+
+  &__example {
+    margin-bottom: 0.8rem;
+    padding: 1rem 1.2rem;
+    background-color: $color-white;
+    border: 1px solid #e3e8ed;
+    border-radius: 1rem;
+    font-size: 1.35rem;
+
+    i {
+      margin-right: 0.6rem;
+      color: $color-blue;
+    }
+  }
+
+  &__empty {
+    font-size: 1.4rem;
+    color: #8a93a0;
+  }
+
+  &__hint {
+    margin: 0.8rem 0 0;
+    font-size: 1.3rem;
+    color: #8a93a0;
+  }
+
+  &__key {
+    display: grid;
+    grid-template-columns: 1rem 1fr auto;
+    align-items: start;
+    gap: 1.2rem;
+    margin-bottom: 1rem;
+    padding: 1.4rem;
+    border: 1px solid #e3e8ed;
+    border-radius: 1rem;
+    font-size: 1.5rem;
+  }
+
+  &__dot {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.6rem;
+    border-radius: 50%;
+    background-color: #cfd7df;
+
+    &--active {
+      background-color: $color-green;
+    }
+  }
+
+  &__prefix {
+    margin-left: 0.8rem;
+    font-family: monospace;
+    font-size: 1.3rem;
+    color: #8a93a0;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+    font-size: 1.3rem;
+    color: #8a93a0;
+  }
+
+  &__pill {
+    padding: 0.2rem 0.9rem;
+    border-radius: 999px;
+    font-size: 1.2rem;
+    font-weight: 700;
+
+    &--read {
+      background-color: #e7f6ee;
+      color: #23874d;
+    }
+
+    &--write {
+      background-color: #fff1e3;
+      color: #b8650f;
+    }
+
+    &--analytics {
+      background-color: #eeeaf9;
+      color: #5b48a8;
+    }
+  }
+
+  &__revoke {
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: $color-red;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgba($color-red, 0.08);
+    }
+
+    &--confirm {
+      background-color: $color-red;
+      color: $color-white;
+
+      &:hover {
+        background-color: $color-red-dark;
+      }
+    }
+  }
+
+  &__scopes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin: 1.2rem 0 1.6rem;
+  }
+
+  &__scope {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    cursor: pointer;
+
+    input {
+      width: 1.6rem;
+      height: 1.6rem;
+      margin: 0;
+      accent-color: $color-blue;
+    }
+  }
+
+  &__note {
+    font-size: 1.3rem;
+    color: #8a93a0;
+  }
+
+  &__ready {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+    padding: 1rem 1.2rem;
+    background-color: #eaf7ef;
+    border: 1px solid #bfe6cf;
+    border-radius: 0.8rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #23874d;
+  }
+
+  &__tabs {
+    display: inline-flex;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+    padding: 0.3rem;
+    background-color: #f1f4f7;
+    border-radius: 0.8rem;
+  }
+
+  &__tab {
+    padding: 0.6rem 1.2rem;
+    border-radius: 0.6rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #6b7480;
+    cursor: pointer;
+
+    &--active {
+      background-color: $color-white;
+      color: $color-default;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.6rem;
+  }
+}

@@ -9,8 +9,14 @@ import type { IUser, IUrl, ISession } from "./database/types.js";
 import keys from "./config/keys.js";
 import { isAllowlistedDomain } from "./lib/domain-allowlist.js";
 import { isUrlMalicious } from "./lib/web-risk.js";
-import { enforceRateLimit, enforceLoginRateLimit, enforceIpLimit } from "./lib/rate-limit.js";
+import {
+  enforceRateLimit,
+  enforceLoginRateLimit,
+  enforceIpLimit,
+} from "./lib/rate-limit.js";
 import util from "./lib/util.js";
+import { findApiKey, hasScope, requiredScope } from "./lib/api-keys.js";
+import { bearerChallenge } from "./lib/oauth.js";
 
 interface Middlewares {
   isValidURL: RouteMiddleware;
@@ -19,6 +25,8 @@ interface Middlewares {
   checkUrlSafety: RouteMiddleware;
   rateLimitUrl: RouteMiddleware;
   rateLimitLogin: RouteMiddleware;
+  authenticateApiKey: RouteMiddleware;
+  requireApiKey: RouteMiddleware;
 }
 
 function isValidURL(req: Request, res: Response, next: Next) {
@@ -137,6 +145,52 @@ async function rateLimitLogin(req: Request, res: Response, next: Next) {
   next();
 }
 
+async function authenticateApiKey(req: Request, res: Response, next: Next) {
+  const header = req.headers.authorization;
+  if (!header?.startsWith("Bearer ")) return next();
+
+  const path = (req.url || "").split("?")[0];
+  const scope = requiredScope(req.method || "", path);
+
+  if (scope === null) {
+    throw {
+      status: 403,
+      message: "API keys can only be used with /mcp and the /url routes.",
+    };
+  }
+
+  const token = header.slice(7).trim();
+  const key = await findApiKey(token);
+
+  if (!key) {
+    res.setHeader("WWW-Authenticate", bearerChallenge("invalid_token"));
+    throw {
+      status: 401,
+      message: "This API key or token is not valid, has expired or has been revoked.",
+    };
+  }
+
+  if (scope && !hasScope(key.scopes, scope)) {
+    throw {
+      status: 403,
+      message: `This API key doesn't have the ${scope} scope.`,
+    };
+  }
+
+  req.user = { id: key.user_id };
+  req.apiKey = { id: key.id, token, scopes: key.scopes };
+  next();
+}
+
+function requireApiKey(req: Request, res: Response, next: Next) {
+  if (!req.apiKey) {
+    res.setHeader("WWW-Authenticate", bearerChallenge());
+    throw { status: 401, message: "Sign in to weer, or connect with a weer API key." };
+  }
+
+  next();
+}
+
 const middlewares: Middlewares = {
   isValidURL,
   checkUrlOwnership,
@@ -144,6 +198,8 @@ const middlewares: Middlewares = {
   checkUrlSafety,
   rateLimitUrl,
   rateLimitLogin,
+  authenticateApiKey,
+  requireApiKey,
 };
 
 export default middlewares;

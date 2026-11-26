@@ -13,7 +13,9 @@ export type TTables =
   | "email_codes"
   | "email_rate_limits"
   | "login_rate_limits"
-  | "payments";
+  | "payments"
+  | "api_keys"
+  | "ai_audit_log";
 
 export interface IUser {
   id: number;
@@ -134,4 +136,35 @@ export interface ISession {
   created_at: Date;
   last_active: Date;
   expires_at: Date;
+}
+
+export interface IApiKey {
+  id: number;
+  user_id: number;
+  name: string;
+  key_hash: string | null;
+  key_prefix: string;
+  scopes: string[];
+  client_id: string | null;
+  redirect_uri: string | null;
+  code_hash: string | null;
+  code_challenge: string | null;
+  code_expires_at: Date | null;
+  refresh_hash: string | null;
+  expires_at: Date | null;
+  last_used_at: Date | null;
+  revoked_at: Date | null;
+  created_at: Date;
+}
+
+export interface IAiAuditLog {
+  id: string; // BIGSERIAL, which pg gives as a string
+  user_id: number;
+  api_key_id: number | null;
+  tool: string;
+  arguments: Record<string, unknown>;
+  is_error: boolean;
+  result: string;
+  duration_ms: number;
+  created_at: Date;
 }

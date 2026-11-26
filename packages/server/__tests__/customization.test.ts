@@ -163,6 +163,7 @@ describe("Changing the type of a URL", () => {
 
   it("should change a link of a user to an affix link", async () => {
     const { agent, user, link } = await createUserLink();
+    await agent.patch("/user/username").send({ username: "joe" });
 
     const res = await agent
       .patch(`/url/${link.URLId}/type`)
@@ -187,11 +188,13 @@ describe("Changing the type of a URL", () => {
 
   it("should let two users have the same affix code, but not one user twice", async () => {
     const first = await createUserLink("first@example.com");
+    await first.agent.patch("/user/username").send({ username: "first" });
     await first.agent
       .patch(`/url/${first.link.URLId}/type`)
       .send({ type: "affix", code: "portfolio" });
 
     const second = await createUserLink("second@example.com");
+    await second.agent.patch("/user/username").send({ username: "second" });
     const res = await second.agent
       .patch(`/url/${second.link.URLId}/type`)
       .send({ type: "affix", code: "portfolio" });
@@ -204,6 +207,26 @@ describe("Changing the type of a URL", () => {
 
     assert.strictEqual(taken.statusCode, 400);
     assert.strictEqual(taken.text, JSON.stringify({ error: "Code is not available" }));
+  });
+
+  it("should not give a user without a username an affix link, and keep the old code", async () => {
+    const { agent, link } = await createUserLink();
+
+    const res = await agent
+      .patch(`/url/${link.URLId}/type`)
+      .send({ type: "affix", code: "portfolio" });
+
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(
+      res.text,
+      JSON.stringify({ error: "Choose a username before making affix links." })
+    );
+
+    const url = await DB.find<IUrl>(
+      "SELECT link_type, shortened_url_id FROM urls WHERE id = $1",
+      [link.URLId]
+    );
+    assert.deepStrictEqual(url, { link_type: "classic", shortened_url_id: link.code });
   });
 
   it("should not give an anonymous visitor an ultra or an affix link", async () => {
@@ -341,6 +364,7 @@ describe("Checking if a code is available", () => {
 
   it("should tell if an affix code is available for the user", async () => {
     const first = await createUserLink("first@example.com");
+    await first.agent.patch("/user/username").send({ username: "first" });
     await first.agent
       .patch(`/url/${first.link.URLId}/type`)
       .send({ type: "affix", code: "portfolio" });

@@ -1,0 +1,125 @@
+@use "../abstracts/variables" as *;
+
+.consent {
+  display: flex;
+  justify-content: center;
+  padding: 4rem 2rem 6rem;
+
+  &__card {
+    width: 100%;
+    max-width: 48rem;
+    background: $color-white;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(20, 30, 60, 0.1);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 1.8rem 2.6rem;
+    border-bottom: 1px solid #eef1f4;
+    font-size: 1.3rem;
+    color: #8a93a0;
+    overflow-wrap: anywhere;
+  }
+
+  &__label {
+    font-weight: 700;
+    color: $color-default;
+
+    i {
+      margin-right: 0.6rem;
+    }
+  }
+
+  &__body {
+    padding: 2.2rem 2.6rem 2.4rem;
+  }
+
+  &__title {
+    font-size: 2rem;
+    color: $color-default;
+    margin: 0 0 0.4rem;
+    line-height: 1.3;
+  }
+
+  &__subtitle {
+    margin: 0 0 1.8rem;
+    font-size: 1.4rem;
+    color: #8a93a0;
+  }
+
+  &__scope {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid #eef1f4;
+
+    div {
+      flex: 1;
+    }
+
+    strong {
+      display: block;
+      color: #333;
+      font-size: 1.45rem;
+    }
+
+    span {
+      font-size: 1.25rem;
+      color: #8a93a0;
+    }
+  }
+
+  &__warning {
+    display: flex;
+    gap: 1rem;
+    background: #fff8ec;
+    border: 1px solid #f6dfb5;
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    font-size: 1.3rem;
+    color: #7a5a1d;
+    margin: 1.8rem 0;
+
+    i {
+      margin-top: 0.3rem;
+    }
+  }
+
+  &__next {
+    font-size: 1.3rem;
+    color: #8a93a0;
+    margin: 0 0 1.8rem;
+    padding-left: 1.8rem;
+
+    li {
+      margin-bottom: 0.4rem;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  &__message {
+    text-align: center;
+
+    a {
+      color: $color-blue;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  }
+
+  &__error-icon {
+    font-size: 4rem;
+    color: $color-red;
+    margin-bottom: 1.2rem;
+  }
+}

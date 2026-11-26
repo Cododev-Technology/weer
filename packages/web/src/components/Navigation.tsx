@@ -75,6 +75,13 @@ const Navigation: FC = () => {
                 </button>
                 <button
                   className="button-reset nav-dropdown-btn"
+                  onClick={() => openModal("ai")}
+                  data-role="dropdown"
+                >
+                  <i className="fa-solid fa-robot"></i>Connect to AI
+                </button>
+                <button
+                  className="button-reset nav-dropdown-btn"
                   onClick={() => openModal("account")}
                   data-role="dropdown"
                 >

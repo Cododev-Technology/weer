@@ -50,15 +50,56 @@ const isCustomAvailable = async (code: string) => {
   return existingCode ? false : true;
 };
 
-// Return the list of urls user has shortened
+const parseListQuery = (query: Record<string, string | undefined>) => {
+  const search = (query.search ?? "").trim();
+  if (search.length > 200) {
+    throw { status: 400, message: "search can be at most 200 characters." };
+  }
+
+  const date = (name: string) => {
+    if (query[name] === undefined) return null;
+    const value = new Date(query[name]!);
+    if (isNaN(value.getTime())) {
+      throw { status: 400, message: `${name} must be a date, like 2026-01-31.` };
+    }
+    return value;
+  };
+
+  const whole = (name: string, min: number, max: number) => {
+    if (query[name] === undefined) return null;
+    const value = Number(query[name]);
+    if (!Number.isInteger(value) || value < min || value > max) {
+      throw { status: 400, message: `${name} must be a whole number from ${min} to ${max}.` };
+    }
+    return value;
+  };
+
+  return {
+    search,
+    since: date("since"),
+    before: date("before"),
+    limit: whole("limit", 1, 100),
+    offset: whole("offset", 0, 1_000_000) ?? 0,
+  };
+};
+
+// Return the list of urls user has shortened. Optional query: search, since, before, limit, offset
 const getUrls = async (req: Request, res: Response) => {
-  let whereClause = "";
-  let queryParams: (number | undefined)[] = []; // will be either user id or session id
-  let data;
+  const { search, since, before, limit, offset } = parseListQuery(req.query);
+
+  const conditions: string[] = [];
+  const queryParams: unknown[] = [];
+  let username: string | null = null;
 
   if (req.user) {
-    whereClause = "urls.user_id = $1";
-    queryParams = [req.user.id];
+    queryParams.push(req.user.id);
+    conditions.push(`urls.user_id = $${queryParams.length}`);
+
+    const active = await DB.find<{ username: string }>(
+      "SELECT username FROM usernames WHERE user_id = $1 AND active = true",
+      [req.user.id]
+    );
+    username = active?.username ?? null;
   } else if (req.signedCookies?.session_token) {
     const session = await DB.find<ISession>(
       "SELECT id FROM sessions WHERE session_token=$1",
@@ -66,25 +107,34 @@ const getUrls = async (req: Request, res: Response) => {
     );
 
     if (!session?.id) {
-      return res.json({ urls: [], domain: keys.domain });
+      return res.json({ urls: [], total: 0, domain: keys.domain, username });
     }
 
-    whereClause = "urls.session_id = $1";
-    queryParams = [session.id];
+    queryParams.push(session.id);
+    conditions.push(`urls.session_id = $${queryParams.length}`);
   } else {
     // No user and no session token
-    return res.json({ urls: [], domain: keys.domain });
+    return res.json({ urls: [], total: 0, domain: keys.domain, username });
   }
 
-  data = await DB.findMany<IUrl>(
-    `
-    SELECT
-      urls.id,
-      urls.real_url,
-      urls.link_type,
-      COALESCE(ultra_codes.code, urls.shortened_url_id, digit_codes.code) AS code,
-      COALESCE(ultra_codes.assigned_at, digit_codes.assigned_at) AS assigned_at,
-      COALESCE(ultra_codes.expires_at, digit_codes.expires_at) AS expires_at
+  if (search) {
+    queryParams.push(`%${search.replace(/[\\%_]/g, "\\$&")}%`);
+    conditions.push(
+      `(urls.real_url ILIKE $${queryParams.length} OR COALESCE(ultra_codes.code, urls.shortened_url_id, digit_codes.code) ILIKE $${queryParams.length})`
+    );
+  }
+
+  if (since) {
+    queryParams.push(since);
+    conditions.push(`urls.created_at >= $${queryParams.length}`);
+  }
+
+  if (before) {
+    queryParams.push(before);
+    conditions.push(`urls.created_at < $${queryParams.length}`);
+  }
+
+  const from = `
     FROM urls
     LEFT JOIN ultra_codes
       ON urls.id = ultra_codes.url_id
@@ -92,16 +142,33 @@ const getUrls = async (req: Request, res: Response) => {
     LEFT JOIN digit_codes
       ON urls.id = digit_codes.url_id
       AND urls.link_type = 'digit'
-    WHERE ${whereClause}
-    ORDER BY urls.created_at DESC;
-  `,
-    queryParams
-  );
+    WHERE ${conditions.join(" AND ")}`;
 
-  // 4. Return the result
+  const [data, count] = await Promise.all([
+    DB.findMany<IUrl>(
+      `
+      SELECT
+        urls.id,
+        urls.real_url,
+        urls.link_type,
+        COALESCE(ultra_codes.code, urls.shortened_url_id, digit_codes.code) AS code,
+        COALESCE(ultra_codes.assigned_at, digit_codes.assigned_at) AS assigned_at,
+        COALESCE(ultra_codes.expires_at, digit_codes.expires_at) AS expires_at,
+        urls.created_at
+      ${from}
+      ORDER BY urls.created_at DESC, urls.id DESC
+      LIMIT $${queryParams.length + 1} OFFSET $${queryParams.length + 2};
+    `,
+      [...queryParams, limit, offset]
+    ),
+    DB.find<{ total: number }>(`SELECT COUNT(*)::int AS total ${from}`, queryParams),
+  ]);
+
   res.json({
     urls: DB.cleanResult(data),
+    total: count?.total ?? 0,
     domain: keys.domain,
+    username,
   });
 };
 
@@ -237,6 +304,16 @@ const changeUrlTypeInternal = async (
   id: number,
   newType: LinkType
 ) => {
+  if (newType === "affix" && req.user) {
+    const username = await DB.find<{ id: number }>(
+      "SELECT id FROM usernames WHERE user_id = $1 AND active = true",
+      [req.user.id]
+    );
+    if (!username) {
+      throw { status: 400, message: "Choose a username before making affix links." };
+    }
+  }
+
   // ------- 1. Clean up the old code ------- //
 
   // First find the current url type and release the current code

@@ -9,7 +9,7 @@ import React, {
 import axios from "axios";
 import { GlobalModalRenderer } from "./components/modals/GlobalModalRenderer";
 
-type ModalType = "login" | "confirmDelete" | "qrCode" | "customizeLink" | "editRealUrl" | "linkStats" | "username" | "account" | "credits" | "signUp" | "verifyEmail" | "forgotPassword" | "resetPassword" | null;
+type ModalType = "login" | "confirmDelete" | "qrCode" | "customizeLink" | "editRealUrl" | "linkStats" | "username" | "account" | "ai" | "credits" | "signUp" | "verifyEmail" | "forgotPassword" | "resetPassword" | null;
 
 interface ModalContextValue {
   openModal: (type: ModalType, props?: Record<string, any>) => void;

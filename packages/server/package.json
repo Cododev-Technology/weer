@@ -19,17 +19,20 @@
   "license": "ISC",
   "dependencies": {
     "@aws-sdk/client-ses": "^3.1042.0",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@types/qrcode": "^1.5.5",
     "@weer/common": "1.0.0",
     "cluster-key-slot": "^1.1.2",
     "compression": "^1.7.4",
-    "cpeak": "2.10.0",
+    "cpeak": "2.11.0",
     "helmet": "^8.1.0",
     "ioredis": "^5.10.1",
     "isbot": "5.2.2",
     "maxmind": "5.0.7",
     "pg": "^8.16.3",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/compression": "^1.8.1",

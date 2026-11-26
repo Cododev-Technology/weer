@@ -3,6 +3,7 @@ import Navigation from "./Navigation";
 import UrlShortener from "./UrlShortener";
 import Urls from "./Urls";
 import Checkout from "./Checkout";
+import Consent from "./Consent";
 
 import { AuthProvider } from "../AuthContext";
 import { ModalProvider, useModal } from "../ModalContext";
@@ -22,6 +23,7 @@ const AppContent: React.FC = () => {
   }, []);
 
   if (window.location.pathname === "/checkout") return <Checkout />;
+  if (window.location.pathname === "/oauth/authorize") return <Consent />;
 
   return (
     <>
