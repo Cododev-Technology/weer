@@ -6,6 +6,7 @@ export interface ToolContext {
   scopes: string[];
   userId: number;
   apiKeyId: number;
+  client: string | null;
 }
 
 // The request's context for the tools, since the MCP SDK can't pass it to them as an argument

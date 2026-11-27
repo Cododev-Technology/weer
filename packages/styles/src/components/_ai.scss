@@ -119,14 +119,72 @@
     }
   }
 
-  &__empty {
+  & &__empty {
     font-size: 1.4rem;
     color: #8a93a0;
   }
 
-  &__hint {
+  & &__hint {
     margin: 0.8rem 0 0;
     font-size: 1.3rem;
+    color: #8a93a0;
+  }
+
+  &__activity-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: $color-blue;
+    cursor: pointer;
+
+    i {
+      font-size: 1rem;
+    }
+  }
+
+  &__activity {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed #e3e8ed;
+    font-size: 1.3rem;
+  }
+
+  &__activity-row {
+    display: grid;
+    grid-template-columns: 1.6rem 1fr auto;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding: 0.3rem 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__activity-icon {
+    font-size: 1.15rem;
+
+    &--create {
+      color: #23874d;
+    }
+
+    &--change {
+      color: #b8650f;
+    }
+
+    &--delete,
+    &--error {
+      color: $color-red;
+    }
+  }
+
+  &__activity-time {
+    color: #8a93a0;
+    white-space: nowrap;
+  }
+
+  & &__activity-empty {
+    margin: 0;
     color: #8a93a0;
   }
 

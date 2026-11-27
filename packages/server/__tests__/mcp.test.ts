@@ -74,6 +74,7 @@ describe("AI audit log", () => {
     assert.strictEqual(rows.length, 1);
     assert.strictEqual(rows[0].user_id, user.id);
     assert.strictEqual(rows[0].api_key_id, id);
+    assert.strictEqual(rows[0].client, "test 1.0");
     assert.strictEqual(rows[0].tool, "check_code_available");
     assert.deepStrictEqual(rows[0].arguments, { code: "launch-day", kind: "custom" });
     assert.strictEqual(rows[0].is_error, false);

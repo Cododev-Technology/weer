@@ -45,6 +45,16 @@ const mcpHandler = createMcpHandler(
 
 const nodeHandler = toNodeHandler(mcpHandler);
 
+function clientOf(req: Request): string | null {
+  const info = req.body?.params?._meta?.["io.modelcontextprotocol/clientInfo"];
+  if (typeof info?.name === "string") {
+    return `${info.name} ${typeof info.version === "string" ? info.version : ""}`.trim().slice(0, 200);
+  }
+
+  const userAgent = req.headers["user-agent"];
+  return userAgent ? userAgent.slice(0, 200) : null;
+}
+
 export const handleMcp = (req: Request, res: Response) =>
   toolContext.run(
     {
@@ -53,6 +63,7 @@ export const handleMcp = (req: Request, res: Response) =>
       scopes: req.apiKey.scopes,
       userId: req.user.id,
       apiKeyId: req.apiKey.id,
+      client: clientOf(req),
     },
     () => nodeHandler(req, res, req.body)
   );

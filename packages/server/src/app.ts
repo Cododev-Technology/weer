@@ -9,6 +9,7 @@ import keys from "./config/keys.js";
 import apiRouter from "./router.js";
 import { DB } from "./database/index.js";
 import middlewares from "./middlewares.js";
+import { isAdmin } from "./lib/admin.js";
 
 const logsPath = new URL("../logs", import.meta.url).pathname;
 
@@ -141,6 +142,13 @@ app.route("get", "/oauth/authorize", (req: Request, res: Response) => {
   res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
   res.setHeader("X-Frame-Options", "DENY");
   res.sendFile(path.join(publicPath, "./consent.html"), "text/html");
+});
+
+app.route("get", "/admin/ai", async (req: Request, res: Response) => {
+  if (!(await isAdmin(req))) {
+    return res.status(404).sendFile(path.join(publicPath, "./404.html"), "text/html");
+  }
+  res.sendFile(path.join(publicPath, "./admin.html"), "text/html");
 });
 
 // ------ API Routes ------ //

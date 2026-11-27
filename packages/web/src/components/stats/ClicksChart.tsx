@@ -5,6 +5,11 @@ import { axisLabel, barLabel, formatNumber } from "../../lib/stats";
 interface ClicksChartProps {
   timeline: API.Url.Analytics["timeline"];
   interval: API.Url.Analytics["interval"];
+  title?: string;
+  unit?: [string, string];
+  format?: (value: number) => string;
+  summary?: string;
+  empty?: string;
 }
 
 // The sizes of the chart, in pixels
@@ -34,7 +39,15 @@ const barPath = (x: number, y: number, width: number, height: number): string =>
   );
 };
 
-const ClicksChart: FC<ClicksChartProps> = ({ timeline, interval }) => {
+const ClicksChart: FC<ClicksChartProps> = ({
+  timeline,
+  interval,
+  title = "Clicks",
+  unit = ["click", "clicks"],
+  format = formatNumber,
+  summary,
+  empty = "No clicks in this time range yet.",
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState<number>(0);
   const [active, setActive] = useState<number | null>(null);
@@ -86,9 +99,9 @@ const ClicksChart: FC<ClicksChartProps> = ({ timeline, interval }) => {
           width={width}
           height={TOP + PLOT_HEIGHT + AXIS_HEIGHT}
           role="img"
-          aria-label={`Clicks over time: ${formatNumber(
-            timeline.reduce((sum, bar) => sum + bar.clicks, 0)
-          )} in total. Use the arrow keys to read each bar.`}
+          aria-label={`${title} over time: ${
+            summary ?? `${format(timeline.reduce((sum, bar) => sum + bar.clicks, 0))} in total`
+          }. Use the arrow keys to read each bar.`}
           tabIndex={0}
           onKeyDown={onKeyDown}
           onFocus={() => setActive((current) => current ?? count - 1)}
@@ -105,7 +118,7 @@ const ClicksChart: FC<ClicksChartProps> = ({ timeline, interval }) => {
                 y2={y(tick)}
               />
               <text className="clicks-chart__tick" x={LEFT - 8} y={y(tick)} dy="0.35em" textAnchor="end">
-                {formatNumber(tick)}
+                {format(tick)}
               </text>
             </g>
           ))}
@@ -132,7 +145,7 @@ const ClicksChart: FC<ClicksChartProps> = ({ timeline, interval }) => {
                     y={y(bar.clicks) - 6}
                     textAnchor="middle"
                   >
-                    {formatNumber(bar.clicks)}
+                    {format(bar.clicks)}
                   </text>
                 )}
 
@@ -163,14 +176,12 @@ const ClicksChart: FC<ClicksChartProps> = ({ timeline, interval }) => {
         </svg>
       )}
 
-      {max === 0 && (
-        <div className="clicks-chart__empty">No clicks in this time range yet.</div>
-      )}
+      {max === 0 && <div className="clicks-chart__empty">{empty}</div>}
 
       {activeBar && (
         <div className="clicks-chart__tooltip" style={{ left: tooltipLeft }}>
           <strong>
-            {formatNumber(activeBar.clicks)} {activeBar.clicks === 1 ? "click" : "clicks"}
+            {format(activeBar.clicks)} {activeBar.clicks === 1 ? unit[0] : unit[1]}
           </strong>
           <span>{barLabel(activeBar.start, interval)}</span>
         </div>
@@ -178,12 +189,12 @@ const ClicksChart: FC<ClicksChartProps> = ({ timeline, interval }) => {
 
       {/* The same numbers for screen readers */}
       <table className="u-visually-hidden">
-        <caption>Clicks over time</caption>
+        <caption>{title} over time</caption>
         <tbody>
           {timeline.map((bar) => (
             <tr key={bar.start}>
               <th scope="row">{barLabel(bar.start, interval)}</th>
-              <td>{bar.clicks}</td>
+              <td>{format === formatNumber ? bar.clicks : format(bar.clicks)}</td>
             </tr>
           ))}
         </tbody>

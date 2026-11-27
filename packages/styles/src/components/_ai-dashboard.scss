@@ -1,0 +1,250 @@
+@use "../abstracts/variables" as *;
+
+.ai-dashboard {
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: 3.2rem 2.4rem 6rem;
+  color: #333;
+
+  h1 {
+    margin: 0;
+    font-size: 2.6rem;
+    color: $color-default;
+    text-align: left;
+  }
+
+  h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #333;
+    text-align: left;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.6rem;
+    margin-bottom: 2rem;
+  }
+
+  &__sub {
+    margin: 0.2rem 0 0.8rem;
+    font-size: 1.3rem;
+    color: #8a93a0;
+  }
+
+  &__note {
+    font-size: 1.4rem;
+    color: #8a93a0;
+  }
+
+  &__filters {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.3rem;
+  }
+
+  &__range {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0.3rem;
+    background-color: #f2f4f7;
+    border-radius: 0.8rem;
+
+    button {
+      padding: 0.5rem 1.1rem;
+      border-radius: 0.6rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #8a93a0;
+      cursor: pointer;
+
+      &[aria-pressed="true"] {
+        background-color: $color-white;
+        color: $color-default;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+    }
+  }
+
+  &__kpis {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+
+    @media only screen and (max-width: 56.25em) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &__kpi {
+    display: flex;
+    flex-direction: column;
+    padding: 1.2rem 1.4rem;
+    background-color: $color-white;
+    border: 1px solid #e8ecef;
+    border-radius: 1rem;
+  }
+
+  &__kpi-label {
+    font-size: 1.25rem;
+    color: #8a93a0;
+  }
+
+  &__kpi-value {
+    font-size: 2.6rem;
+    font-weight: 900;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__kpi-note {
+    font-size: 1.2rem;
+    color: #8a93a0;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+
+    &--good {
+      color: #006c10;
+
+      i {
+        color: #0aac23;
+      }
+    }
+
+    &--warning {
+      color: #8a5a00;
+
+      i {
+        color: #fbb315;
+      }
+    }
+
+    &--critical {
+      color: #b3261e;
+
+      i {
+        color: #dc3c3d;
+      }
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.6rem;
+    margin-bottom: 1.8rem;
+
+    @media only screen and (max-width: 56.25em) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__card {
+    margin-bottom: 1.8rem;
+    padding: 1.4rem 1.6rem;
+    background-color: $color-white;
+    border: 1px solid #e8ecef;
+    border-radius: 1rem;
+
+    .ai-dashboard__grid & {
+      margin-bottom: 0;
+    }
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.35rem;
+
+    th {
+      padding: 0.6rem 0.8rem;
+      border-bottom: 1px solid #e8ecef;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #8a93a0;
+      text-align: left;
+    }
+
+    td {
+      padding: 0.8rem;
+      border-bottom: 1px solid #f1f3f5;
+    }
+
+    code {
+      font-size: 1.25rem;
+    }
+  }
+
+  &__num {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__bar-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  &__bar {
+    display: inline-block;
+    height: 0.8rem;
+    background-color: #257de0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  &__errors {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: baseline;
+      gap: 1rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid #f1f3f5;
+      font-size: 1.35rem;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__count {
+    min-width: 2.8rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__error-meta {
+    display: block;
+    font-size: 1.2rem;
+    color: #8a93a0;
+  }
+
+  &__copy {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: $color-blue;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+}

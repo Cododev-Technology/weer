@@ -53,4 +53,9 @@ export default {
   paddleClientToken: getOptionalEnv("PADDLE_CLIENT_TOKEN"),
   // Overrides the address of Paddle's API (for the tests)
   paddleApiUrl: getOptionalEnv("PADDLE_API_URL"),
+  // The accounts that can see the AI dashboard at /admin/ai (emails, comma separated)
+  adminEmails: (getOptionalEnv("ADMIN_EMAILS") ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
 };

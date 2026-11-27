@@ -27,6 +27,7 @@ export async function runAndAudit(
     await DB.insert<IAiAuditLog>("ai_audit_log", {
       user_id: ctx.userId,
       api_key_id: ctx.apiKeyId,
+      client: ctx.client,
       tool: tool.name,
       arguments: JSON.stringify(input) as any,
       is_error: result.isError === true,

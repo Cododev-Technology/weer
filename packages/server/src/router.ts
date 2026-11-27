@@ -14,6 +14,7 @@ import Payments from "./controllers/payments.js";
 import Analytics from "./controllers/analytics.js";
 import Ai from "./controllers/ai.js";
 import OAuth from "./controllers/oauth.js";
+import Admin from "./controllers/admin.js";
 import { handleMcp } from "./ai/mcp.js";
 
 export default (app: Cpeak) => {
@@ -28,6 +29,8 @@ export default (app: Cpeak) => {
   app.route("get", "/ai/keys", middlewares.requireAuth, Ai.listKeys);
   app.route("post", "/ai/keys", middlewares.requireAuth, Ai.createKey);
   app.route("delete", "/ai/keys/:id", middlewares.requireAuth, Ai.revokeKey);
+  app.route("get", "/ai/keys/:id/activity", middlewares.requireAuth, Ai.keyActivity);
+  app.route("get", "/admin/ai/metrics", middlewares.requireAdmin, Admin.aiDashboardMetrics);
 
   app.route("get", "/.well-known/oauth-protected-resource", OAuth.protectedResource);
   app.route("get", "/.well-known/oauth-protected-resource/mcp", OAuth.protectedResource);

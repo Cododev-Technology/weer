@@ -65,6 +65,70 @@ describe("API keys", () => {
     assert.strictEqual(res.body.keys[0].key_hash, undefined);
   });
 
+  describe("activity", () => {
+    const createKeyWithLog = async (email = "user@example.com") => {
+      const agent = request.agent(app);
+      const user = await createUser(agent, email);
+      const { body } = await agent.post("/ai/keys").send({ name: "Claude Code", scopes: ["links:read"] });
+
+      const log = (tool: string, { isError = false, daysAgo = 0 } = {}) =>
+        DB.query(
+          `INSERT INTO ai_audit_log (user_id, api_key_id, tool, arguments, is_error, result, duration_ms, created_at)
+           VALUES ($1, $2, $3, '{}', $4, $5, 10, NOW() - make_interval(days => $6))`,
+          [user.id, body.id, tool, isError, `${tool} result\nsecond line`, daysAgo]
+        );
+
+      return { agent, id: body.id as number, log };
+    };
+
+    it("should count each key's changes, reads and errors of the last 7 days", async () => {
+      const { agent, log } = await createKeyWithLog();
+      await log("create_link");
+      await log("delete_link");
+      await log("list_links");
+      await log("get_link_stats");
+      await log("get_account");
+      await log("delete_link", { isError: true });
+      await log("create_link", { daysAgo: 8 });
+
+      const res = await agent.get("/ai/keys");
+
+      const [key] = res.body.keys;
+      assert.deepStrictEqual(
+        { changes: key.changes, reads: key.reads, errors: key.errors },
+        { changes: 2, reads: 3, errors: 1 }
+      );
+    });
+
+    it("should show a key's last changes and errors, newest first, but not its reads", async () => {
+      const { agent, id, log } = await createKeyWithLog();
+      await log("create_link", { daysAgo: 2 });
+      await log("list_links", { daysAgo: 1 });
+      await log("delete_link", { isError: true });
+
+      const res = await agent.get(`/ai/keys/${id}/activity`);
+
+      assert.strictEqual(res.statusCode, 200);
+      assert.deepStrictEqual(
+        res.body.activity.map((a: any) => [a.tool, a.is_error, a.summary]),
+        [
+          ["delete_link", true, "delete_link result"],
+          ["create_link", false, "create_link result"],
+        ]
+      );
+    });
+
+    it("should not show the activity of someone else's key", async () => {
+      const alice = await createKeyWithLog("alice@example.com");
+      const bob = request.agent(app);
+      await createUser(bob, "bob@example.com");
+
+      const res = await bob.get(`/ai/keys/${alice.id}/activity`);
+
+      assert.strictEqual(res.statusCode, 404);
+    });
+  });
+
   it("should revoke a key and hide it from the list", async () => {
     const agent = request.agent(app);
     await createUser(agent);

@@ -17,6 +17,7 @@ import {
 import util from "./lib/util.js";
 import { findApiKey, hasScope, requiredScope } from "./lib/api-keys.js";
 import { bearerChallenge } from "./lib/oauth.js";
+import { isAdmin } from "./lib/admin.js";
 
 interface Middlewares {
   isValidURL: RouteMiddleware;
@@ -27,6 +28,7 @@ interface Middlewares {
   rateLimitLogin: RouteMiddleware;
   authenticateApiKey: RouteMiddleware;
   requireApiKey: RouteMiddleware;
+  requireAdmin: RouteMiddleware;
 }
 
 function isValidURL(req: Request, res: Response, next: Next) {
@@ -191,6 +193,11 @@ function requireApiKey(req: Request, res: Response, next: Next) {
   next();
 }
 
+async function requireAdmin(req: Request, res: Response, next: Next) {
+  if (!(await isAdmin(req))) throw { status: 404, message: "Not found." };
+  next();
+}
+
 const middlewares: Middlewares = {
   isValidURL,
   checkUrlOwnership,
@@ -200,6 +207,7 @@ const middlewares: Middlewares = {
   rateLimitLogin,
   authenticateApiKey,
   requireApiKey,
+  requireAdmin,
 };
 
 export default middlewares;

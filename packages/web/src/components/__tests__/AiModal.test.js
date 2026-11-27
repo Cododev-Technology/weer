@@ -56,6 +56,30 @@ describe("connecting to AI", () => {
     expect(screen.getByText("connected app · claude.ai")).toBeInTheDocument();
   });
 
+  it("keeps each key's activity hidden until it's opened", async () => {
+    render(<AiModal open onClose={() => {}} />);
+    await respondTo("get", "/ai/keys", { keys: [{ ...key, changes: 2, reads: 4, errors: 1 }] });
+
+    const toggle = screen.getByRole("button", { name: /2 changes, 1 error in the last 7 days/ });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(toggle);
+    await respondTo("get", "/ai/keys/1/activity", {
+      activity: [
+        {
+          id: "7",
+          tool: "create_link",
+          is_error: false,
+          summary: "Created https://weer.pro/launch-week → https://github.com/acme/launch (custom, permanent).",
+          created_at: new Date().toISOString(),
+        },
+      ],
+    });
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/Created weer\.pro\/launch-week → github\.com\/acme\/launch/)).toBeInTheDocument();
+  });
+
   it("creates a key and shows it once with the setup command", async () => {
     render(<AiModal open onClose={() => {}} />);
     await respondTo("get", "/ai/keys", { keys: [] });

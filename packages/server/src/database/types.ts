@@ -161,6 +161,7 @@ export interface IAiAuditLog {
   id: string; // BIGSERIAL, which pg gives as a string
   user_id: number;
   api_key_id: number | null;
+  client: string | null;
   tool: string;
   arguments: Record<string, unknown>;
   is_error: boolean;

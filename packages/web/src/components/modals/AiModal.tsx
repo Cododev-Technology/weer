@@ -18,7 +18,38 @@ interface ApiKey {
   client_id: string | null;
   last_used_at: string | null;
   created_at: string;
+  changes: number;
+  reads: number;
+  errors: number;
 }
+
+interface Activity {
+  id: string;
+  tool: string;
+  is_error: boolean;
+  summary: string;
+  created_at: string;
+}
+
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+const activityLabel = (key: ApiKey) => {
+  const parts = [
+    key.changes > 0 && plural(key.changes, "change"),
+    key.errors > 0 && plural(key.errors, "error"),
+  ].filter(Boolean);
+
+  if (parts.length > 0) return `${parts.join(", ")} in the last 7 days`;
+  if (key.reads > 0) return `No changes, ${plural(key.reads, "read")} in the last 7 days`;
+  return "No activity in the last 7 days";
+};
+
+const activityIcon = (activity: Activity) => {
+  if (activity.is_error) return "fa-solid fa-xmark ai-modal__activity-icon--error";
+  if (activity.tool === "create_link") return "fa-solid fa-plus ai-modal__activity-icon--create";
+  if (activity.tool === "delete_link") return "fa-solid fa-trash ai-modal__activity-icon--delete";
+  return "fa-solid fa-pen ai-modal__activity-icon--change";
+};
 
 type SetupTab = "claudeCode" | "cursor" | "key";
 
@@ -88,6 +119,25 @@ const AiModal: FC<AiModalProps> = (props) => {
   const [newKey, setNewKey] = useState<{ name: string; key: string } | null>(null);
   const [setupTab, setSetupTab] = useState<SetupTab>("claudeCode");
   const [confirmRevoke, setConfirmRevoke] = useState<number | null>(null);
+  const [openActivity, setOpenActivity] = useState<number[]>([]);
+  const [activity, setActivity] = useState<Record<number, Activity[]>>({});
+
+  const toggleActivity = async (id: number) => {
+    if (openActivity.includes(id)) {
+      setOpenActivity((open) => open.filter((openId) => openId !== id));
+      return;
+    }
+
+    setOpenActivity((open) => [...open, id]);
+    if (activity[id]) return;
+
+    try {
+      const { data } = await axios.get<{ activity: Activity[] }>(`/ai/keys/${id}/activity`);
+      setActivity((loaded) => ({ ...loaded, [id]: data.activity }));
+    } catch (error: any) {
+      lib.handleErr(error);
+    }
+  };
 
   const loadKeys = async () => {
     try {
@@ -285,6 +335,42 @@ const AiModal: FC<AiModalProps> = (props) => {
                           : "never used"}
                       </span>
                     </div>
+
+                    <button
+                      type="button"
+                      className="button-reset ai-modal__activity-toggle"
+                      aria-expanded={openActivity.includes(key.id)}
+                      onClick={() => toggleActivity(key.id)}
+                    >
+                      {activityLabel(key)}
+                      <i
+                        className={`fa-solid fa-chevron-${
+                          openActivity.includes(key.id) ? "up" : "down"
+                        }`}
+                      ></i>
+                    </button>
+
+                    {openActivity.includes(key.id) && (
+                      <div className="ai-modal__activity">
+                        {!activity[key.id] && (
+                          <p className="ai-modal__activity-empty">Loading…</p>
+                        )}
+                        {activity[key.id]?.length === 0 && (
+                          <p className="ai-modal__activity-empty">
+                            It hasn't changed anything yet.
+                          </p>
+                        )}
+                        {activity[key.id]?.map((item) => (
+                          <div className="ai-modal__activity-row" key={item.id}>
+                            <i className={`ai-modal__activity-icon ${activityIcon(item)}`}></i>
+                            <span>{item.summary.replace(/https?:\/\//g, "")}</span>
+                            <span className="ai-modal__activity-time">
+                              {timeAgo(item.created_at)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   {confirmRevoke === key.id ? (
                     <button

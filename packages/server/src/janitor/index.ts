@@ -8,6 +8,7 @@ import { redis } from "../redis/redis.js";
 import { VIEWS_STREAM_KEYS } from "../redis/views-stream.js";
 import keys from "../config/keys.js";
 import { runDrainLoop } from "./views.js";
+import { AUDIT_LOG_DAYS, cleanUpAiData } from "./ai.js";
 
 // Set node process name to node-janitor for easier identification in logs and process managers
 process.title = "node-janitor";
@@ -34,6 +35,24 @@ setInterval(
 cleanUpExpiredDigitCode();
 
 /** @todo handle expired usernames, run once per day */
+
+// ─── AI data clean up (see ai.ts) ─────────────────────────────────────────────
+
+const cleanUpAi = async () => {
+  try {
+    const { auditEntries, abandonedConsents } = await cleanUpAiData();
+    if (auditEntries || abandonedConsents) {
+      console.log(
+        `[janitor] deleted ${auditEntries} AI audit entries older than ${AUDIT_LOG_DAYS} days and ${abandonedConsents} abandoned OAuth consents.`
+      );
+    }
+  } catch (error) {
+    console.error("[janitor] AI clean up failed:", error);
+  }
+};
+
+setInterval(cleanUpAi, 24 * 60 * 60 * 1000);
+cleanUpAi();
 
 // ─── Views consumer (see views.ts) ────────────────────────────────────────────
 
