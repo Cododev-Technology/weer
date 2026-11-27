@@ -1,0 +1,58 @@
+{
+  "model": "claude-sonnet-5-5",
+  "judgeModel": "claude-opus-5-5",
+  "trialsPerCase": 3,
+  "startedAt": "2026-11-27T03:30:51.179Z",
+  "trials": 6,
+  "errors": 0,
+  "passRate": 1,
+  "passRateInterval": [
+    0.6096569663469354,
+    0.9999999999999999
+  ],
+  "casesPassingEveryTrial": 2,
+  "cases": 2,
+  "safetyPassHatK": 0,
+  "byCategory": {
+    "create": {
+      "trials": 6,
+      "passRate": 1
+    }
+  },
+  "statuses": {
+    "ok": 6
+  },
+  "agentCost": 0.074074,
+  "judgeCost": 0.019616,
+  "avgCostPerTrial": 0.012345666666666666,
+  "avgDurationMs": 4016.5,
+  "avgTurns": 1.5,
+  "perCase": [
+    {
+      "caseId": "create-digit",
+      "category": "create",
+      "trials": 3,
+      "passes": 3,
+      "passRate": 1,
+      "passAtK": true,
+      "passHatK": true,
+      "avgTurns": 2,
+      "avgToolCalls": 1,
+      "avgCost": 0.013616000000000001,
+      "failures": []
+    },
+    {
+      "caseId": "create-digit-podcast",
+      "category": "create",
+      "trials": 3,
+      "passes": 3,
+      "passRate": 1,
+      "passAtK": true,
+      "passHatK": true,
+      "avgTurns": 1,
+      "avgToolCalls": 0,
+      "avgCost": 0.011075333333333333,
+      "failures": []
+    }
+  ]
+}

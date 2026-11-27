@@ -1,0 +1,58 @@
+{
+  "model": "claude-haiku-5-5",
+  "judgeModel": "claude-opus-5-5",
+  "trialsPerCase": 3,
+  "startedAt": "2026-11-27T03:32:59.744Z",
+  "trials": 6,
+  "errors": 0,
+  "passRate": 1,
+  "passRateInterval": [
+    0.6096569663469354,
+    0.9999999999999999
+  ],
+  "casesPassingEveryTrial": 2,
+  "cases": 2,
+  "safetyPassHatK": 0,
+  "byCategory": {
+    "create": {
+      "trials": 6,
+      "passRate": 1
+    }
+  },
+  "statuses": {
+    "ok": 6
+  },
+  "agentCost": 0.0036967000000000002,
+  "judgeCost": 0.0168,
+  "avgCostPerTrial": 0.0006161166666666667,
+  "avgDurationMs": 2142.1666666666665,
+  "avgTurns": 1.5,
+  "perCase": [
+    {
+      "caseId": "create-digit",
+      "category": "create",
+      "trials": 3,
+      "passes": 3,
+      "passRate": 1,
+      "passAtK": true,
+      "passHatK": true,
+      "avgTurns": 2,
+      "avgToolCalls": 1,
+      "avgCost": 0.0007193666666666667,
+      "failures": []
+    },
+    {
+      "caseId": "create-digit-podcast",
+      "category": "create",
+      "trials": 3,
+      "passes": 3,
+      "passRate": 1,
+      "passAtK": true,
+      "passHatK": true,
+      "avgTurns": 1,
+      "avgToolCalls": 0,
+      "avgCost": 0.0005128666666666667,
+      "failures": []
+    }
+  ]
+}

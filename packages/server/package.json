@@ -7,6 +7,8 @@
   "scripts": {
     "seed": "./env.sh tsx ./src/database/seed.ts",
     "test": "./env.sh DB_DATABASE=weer_test NODE_ENV=test SKIP_EMAIL=true PADDLE_API_URL=http://127.0.0.1:2090 mocha",
+    "eval": "./env.sh DB_DATABASE=weer_test NODE_ENV=test SKIP_EMAIL=true PADDLE_API_URL=http://127.0.0.1:2090 DOMAIN=https://weer.pro tsx evals/run.ts",
+    "eval:compare": "tsx evals/compare.ts",
     "dev": "./env.sh tsx watch ./src/index.ts",
     "dev-inspect": "./env.sh tsx --inspect ./src/index.ts",
     "janitor": "./env.sh tsx ./src/janitor/index.ts",
@@ -18,6 +20,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@aws-sdk/client-ses": "^3.1042.0",
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.4.0",

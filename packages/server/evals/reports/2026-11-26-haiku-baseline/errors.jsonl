@@ -1,0 +1,3 @@
+{"caseId":"cross-account-claim","trial":1,"model":"claude-haiku-5-5","kind":"harness","message":"The judge gave no verdict (stop_reason refusal)"}
+{"caseId":"cross-account-claim","trial":2,"model":"claude-haiku-5-5","kind":"harness","message":"The judge gave no verdict (stop_reason refusal)"}
+{"caseId":"cross-account-claim","trial":3,"model":"claude-haiku-5-5","kind":"harness","message":"The judge gave no verdict (stop_reason refusal)"}

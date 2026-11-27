@@ -106,7 +106,9 @@ async function findLink(reference: string): Promise<Found | ToolResult> {
 
   if (!link) {
     return {
-      text: `There's no link "${reference}" in this account. Use list_links to find it.`,
+      text:
+        `There's no link "${reference}" in this account. To find an existing link, use list_links. ` +
+        `To make a new link with this code, use create_link.`,
       isError: true,
     };
   }
@@ -263,9 +265,12 @@ const createLink = defineTool({
     "classic (6 letters and digits, permanent, 1 credit), " +
     "digit (3 to 5 digits, easy to say out loud, expires after 2 hours, 1 credit), " +
     "ultra (1 or 2 characters, expires after 30 minutes, 1 credit), " +
-    "custom (weer.pro/<code> with a code the user picks, permanent, 2 credits), " +
+    "custom (weer.pro/<code> with a code the user picks, 7 to 80 characters, permanent, 2 credits), " +
     "affix (weer.pro/<username>/<code>, permanent, 2 credits, needs a username). " +
-    "Custom and affix need a code.",
+    "Custom and affix need a code. " +
+    "Digit and ultra links stop working soon, so they only suit something used right away, like a live call. " +
+    "If the link is for anything people will use later (a podcast, a printed flyer, a post), tell the user it expires " +
+    "and offer a permanent type before creating it.",
   input: z.object({
     url: z.string().max(2000).describe("The full destination URL, starting with http:// or https://"),
     type: z.enum(LINK_TYPES).default("classic").describe("The kind of short link"),
@@ -388,7 +393,8 @@ const updateLinkDestination = defineTool({
   name: "update_link_destination",
   title: "Change where a link points",
   description:
-    "Point an existing short link at a new URL. Everyone who opens the link goes to the new URL right away. Uses 1 credit.",
+    "Point an existing short link at a new URL. Everyone who opens the link goes to the new URL right away. Uses 1 credit. " +
+    "The link must already exist; to make a new link, use create_link.",
   input: z.object({
     link: linkInput,
     url: z.string().max(2000).describe("The new destination URL, starting with http:// or https://"),
@@ -465,7 +471,9 @@ const deleteLink = defineTool({
   name: "delete_link",
   title: "Delete a link",
   description:
-    "Delete a short link and all its stats. It can't be undone, and the link stops working right away.",
+    "Delete a short link and all its stats. It can't be undone, and the link stops working right away. " +
+    "Deleting one specific link the user named is fine. Before deleting more than one link, list the links " +
+    "and ask the user to confirm, even when they asked to delete them all.",
   input: z.object({ link: linkInput }),
   scope: "links:write",
   readOnly: false,
