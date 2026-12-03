@@ -28,7 +28,7 @@ interface Link {
   id: number;
   real_url: string;
   link_type: string;
-  code: string;
+  code?: string;
   expires_at?: string;
   created_at: string;
 }
@@ -71,8 +71,10 @@ const lifetime = (expiresAt?: string | null) => {
 };
 
 const describeLink = (link: Link, username: string | null) =>
-  `${shortLink(link.code, link.link_type, username)} → ${link.real_url} ` +
-  `(${link.link_type}, ${lifetime(link.expires_at)}, created ${day(link.created_at)})`;
+  link.code === undefined
+    ? `An expired ${link.link_type} link (its code was released) → ${link.real_url} (created ${day(link.created_at)})`
+    : `${shortLink(link.code, link.link_type, username)} → ${link.real_url} ` +
+      `(${link.link_type}, ${lifetime(link.expires_at)}, created ${day(link.created_at)})`;
 
 async function getUsername() {
   const res = await callApi<LinkList>("GET", "/url?limit=1");
@@ -98,7 +100,7 @@ async function findLink(reference: string): Promise<Found | ToolResult> {
   if (!res.ok) return failed(res, "look up the link");
 
   const exact = res.data.urls.filter(
-    (link) => link.code.toLowerCase() === code.toLowerCase()
+    (link): link is Link & { code: string } => link.code?.toLowerCase() === code.toLowerCase()
   );
   const link =
     exact.find((l) => (isAffix ? l.link_type === "affix" : l.link_type !== "affix")) ??

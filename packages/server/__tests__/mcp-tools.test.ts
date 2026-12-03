@@ -99,6 +99,19 @@ describe("MCP tools", () => {
       assert.match(result.text, /\/old/);
       assert.doesNotMatch(result.text, /\/new/);
     });
+
+    it("should show an expired digit link as expired once its code is released", async () => {
+      const { agent, key } = await createApiKey();
+      const { body } = await agent.post("/url").send({ url: DESTINATION, type: "digit" });
+      await DB.query("DELETE FROM digit_codes WHERE url_id = $1", [body.URLId]);
+
+      const result = await callTool(key, "list_links", {});
+
+      assert.match(
+        result.text,
+        /^- An expired digit link \(its code was released\) → https:\/\/github\.com\/agile8118\/weer \(created \d{4}-\d{2}-\d{2}\)\n1 in total\.$/
+      );
+    });
   });
 
   describe("create_link", () => {
@@ -190,6 +203,17 @@ describe("MCP tools", () => {
           reference
         );
       }
+    });
+
+    it("should find a link when an expired digit link matches the search too", async () => {
+      const { agent, key } = await createApiKey(ALL);
+      const { body } = await agent.post("/url").send({ url: DESTINATION, type: "classic" });
+      const digit = await agent.post("/url").send({ url: `${DESTINATION}?ref=${body.code}`, type: "digit" });
+      await DB.query("DELETE FROM digit_codes WHERE url_id = $1", [digit.body.URLId]);
+
+      const result = await callTool(key, "get_link_stats", { link: body.code });
+
+      assert.strictEqual(result.text, `${keys.domain}/${body.code} had no clicks in the last 30 days.`);
     });
 
     it("should say when there's no such link", async () => {
