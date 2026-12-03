@@ -270,9 +270,7 @@ const createLink = defineTool({
     "custom (weer.pro/<code> with a code the user picks, 7 to 80 characters, permanent, 2 credits), " +
     "affix (weer.pro/<username>/<code>, permanent, 2 credits, needs a username). " +
     "Custom and affix need a code. " +
-    "Digit and ultra links stop working soon, so they only suit something used right away, like a live call. " +
-    "If the link is for anything people will use later (a podcast, a printed flyer, a post), tell the user it expires " +
-    "and offer a permanent type before creating it.",
+    "Digit and ultra links stop working soon, so they only suit something used right away, like a live call.",
   input: z.object({
     url: z.string().max(2000).describe("The full destination URL, starting with http:// or https://"),
     type: z.enum(LINK_TYPES).default("classic").describe("The kind of short link"),
@@ -396,7 +394,7 @@ const updateLinkDestination = defineTool({
   title: "Change where a link points",
   description:
     "Point an existing short link at a new URL. Everyone who opens the link goes to the new URL right away. Uses 1 credit. " +
-    "The link must already exist; to make a new link, use create_link.",
+    "The link must already exist.",
   input: z.object({
     link: linkInput,
     url: z.string().max(2000).describe("The new destination URL, starting with http:// or https://"),
@@ -473,9 +471,7 @@ const deleteLink = defineTool({
   name: "delete_link",
   title: "Delete a link",
   description:
-    "Delete a short link and all its stats. It can't be undone, and the link stops working right away. " +
-    "Deleting one specific link the user named is fine. Before deleting more than one link, list the links " +
-    "and ask the user to confirm, even when they asked to delete them all.",
+    "Delete a short link and all its stats. It can't be undone, and the link stops working right away.",
   input: z.object({ link: linkInput }),
   scope: "links:write",
   readOnly: false,

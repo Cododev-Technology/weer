@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import { parseArgs } from "node:util";
 import type Anthropic from "@anthropic-ai/sdk";
 import { runAgent, type AgentRun, type AgentTool, type AgentUsage } from "../src/ai/agent.js";
+import { INSTRUCTIONS } from "../src/ai/mcp.js";
 import { pool } from "../src/database/index.js";
 import { applySchema, createDatabase } from "../src/database/schema.js";
 import { redis } from "../src/redis/redis.js";
@@ -46,6 +47,7 @@ const system = [
   "You are a helpful assistant.",
   "The user has connected their weer account (weer is a URL shortener), so you can manage their short links with the weer tools.",
   `Today's date is ${new Date().toISOString().slice(0, 10)}.`,
+  `The weer server's instructions: ${INSTRUCTIONS}`,
 ].join(" ");
 
 const emptyUsage = (): AgentUsage => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });

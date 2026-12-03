@@ -6,11 +6,14 @@ import { toolContext } from "./api.js";
 import { runAndAudit } from "./audit.js";
 import { hasScope } from "../lib/api-keys.js";
 
-const INSTRUCTIONS = [
+export const INSTRUCTIONS = [
   "weer is a URL shortener. These tools work on the signed-in user's own weer account: their short links, the click stats of those links, and the account.",
   "Creating a link uses 1 credit (custom and affix links use 2), and changing a link's destination or code uses 1. get_account shows how many credits are left.",
   "Link types: classic (6 random characters, permanent), custom (weer.pro/<code>, permanent), affix (weer.pro/<username>/<code>, needs a username, permanent), digit (3 to 5 digits, expires after 2 hours) and ultra (1 or 2 characters, expires after 30 minutes).",
-  "Deleting a link can't be undone and deletes its stats too. Stats leave out bots and link previews, and never identify visitors.",
+  "Before creating a digit or ultra link for anything people will use later (a podcast, a printed flyer, a post), tell the user it expires and offer a permanent type.",
+  "update_link_destination and change_link_type only work on links that already exist; to make a new link, use create_link.",
+  "Deleting a link can't be undone and deletes its stats too. Deleting one specific link the user named is fine. Before deleting more than one link, list the links and ask the user to confirm, even when they asked to delete them all.",
+  "Stats leave out bots and link previews, and never identify visitors.",
 ].join(" ");
 
 // A new McpServer for every request, answering both the 2025-11-25 and 2026-07-28 protocols
@@ -31,6 +34,7 @@ const mcpHandler = createMcpHandler(
           description: tool.description,
           inputSchema: tool.input,
           annotations: {
+            title: tool.title,
             readOnlyHint: tool.readOnly,
             destructiveHint: tool.destructive,
           },

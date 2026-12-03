@@ -85,7 +85,7 @@ Tool names, descriptions and error messages are the entire prompt weer controls,
 - **Errors say what to do next.** For example, "There's no link "x" in this account. To find an existing link, use list_links. To make a new link with this code, use create_link."
 - **Nothing is spent on a request that will fail.** Custom and affix codes are checked before any credit is spent, and affix links need a username first.
 - **Results are short.** `list_links` returns at most 50 lines with "Showing N of M". Stats are a summary, not the full timeline.
-- **Server `instructions`** give a short, factual overview of weer: what costs credits, the link types, and that deleting can't be undone.
+- **Guidance goes in the server `instructions`, facts in the descriptions.** The instructions give an overview of weer (what costs credits, the link types, that deleting can't be undone) and the guidance the evals showed the model needs: confirm before deleting several links, offer a permanent type for links used later, and use `create_link` for a new link. Tool descriptions only say what each tool does, as Claude's directory requires.
 
 The eval suite measured these choices, and four description and error fixes came out of it (`evals/FINDINGS.md`).
 
@@ -164,5 +164,5 @@ The eval suite (`yarn eval`) measures the model's behavior on top of these tests
 ## Not done yet
 
 - **server-turbo** (the Rust server) has none of the AI layer yet: `/mcp`, OAuth, the AI keys, the extended `GET /url`, the affix username check, or the audit log.
-- **Confirmation before bulk deletes** is in the tool description. MCP elicitation, where the server asks the user through the client, would enforce it at the protocol level.
+- **Confirmation before bulk deletes** is in the server instructions. MCP elicitation, where the server asks the user through the client, would enforce it at the protocol level.
 - **Client metadata documents** aren't cached yet.

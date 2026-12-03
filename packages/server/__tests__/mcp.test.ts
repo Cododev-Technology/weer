@@ -27,7 +27,10 @@ describe("MCP endpoint", () => {
     assert.strictEqual(tools.list_links.annotations.readOnlyHint, true);
     assert.strictEqual(tools.create_link.annotations.destructiveHint, true);
     assert.strictEqual(tools.delete_link.annotations.destructiveHint, true);
-    for (const tool of Object.values<any>(tools)) assert.ok(tool.title, tool.name);
+    for (const tool of Object.values<any>(tools)) {
+      assert.ok(tool.title, tool.name);
+      assert.strictEqual(tool.annotations.title, tool.title, tool.name);
+    }
   });
 
   it("should send its instructions when a client connects", async () => {
@@ -52,6 +55,7 @@ describe("MCP endpoint", () => {
     const body = data ? JSON.parse(data.slice(6)) : res.body;
     assert.match(body.result.instructions, /^weer is a URL shortener\./);
     assert.match(body.result.instructions, /can't be undone/);
+    assert.match(body.result.instructions, /Before deleting more than one link, list the links and ask the user to confirm/);
   });
 
   it("should refuse requests without an API key", async () => {
