@@ -30,6 +30,9 @@ packages/server-turbo/target
 # The DB-IP country database (downloaded with yarn geo)
 packages/server-shared/geo/*.mmdb
 
+# Describes the production server, and the repository is public
+DEPLOY.md
+
 # Personal guides for the AI work
 AI.plan
 packages/server/src/ai/DIRECTORY.md
