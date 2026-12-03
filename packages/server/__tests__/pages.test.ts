@@ -18,8 +18,8 @@ describe("Pages and static files", () => {
     assert.strictEqual(res.text, read("/index.html").toString());
   });
 
-  it("should show the terms and the privacy pages", async () => {
-    for (const page of ["terms", "privacy"]) {
+  it("should show the terms, the privacy and the AI pages", async () => {
+    for (const page of ["terms", "privacy", "ai"]) {
       const res = await request(app).get("/" + page);
 
       assert.strictEqual(res.statusCode, 200);

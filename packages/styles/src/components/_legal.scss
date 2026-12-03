@@ -36,8 +36,51 @@
     margin-bottom: 1.2rem;
   }
 
-  ul {
+  ul,
+  ol {
     padding-left: 2rem;
+  }
+
+  code {
+    font-family: monospace;
+    font-size: 1.35rem;
+    padding: 0.1rem 0.5rem;
+    background-color: #f2f4f7;
+    border-radius: 0.4rem;
+  }
+
+  pre {
+    margin: 0 0 1.4rem;
+    padding: 1.2rem 1.4rem;
+    background-color: #1e2235;
+    border-radius: 0.8rem;
+    overflow-x: auto;
+
+    code {
+      padding: 0;
+      background: none;
+      color: #e6e9f2;
+    }
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 1.4rem;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+
+    th,
+    td {
+      padding: 0.8rem;
+      border-bottom: 1px solid #e8ecef;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 1.25rem;
+      color: #888;
+    }
   }
 
   a {

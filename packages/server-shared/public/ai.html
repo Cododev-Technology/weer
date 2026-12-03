@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, shrink-to-fit=no"
+    />
+    <title>Use weer with AI | Weer</title>
+    <meta
+      name="Description"
+      content="Connect Claude and other AI apps to your weer account and manage your short links in plain words: create links, find them, change them and read their stats."
+    />
+    <link rel="canonical" href="https://weer.pro/ai" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/favicons/favicon-96x96.png"
+      sizes="96x96"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
+    <link rel="shortcut icon" href="/favicons/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/favicons/apple-touch-icon.png"
+    />
+    <link rel="manifest" href="/favicons/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <link
+      href="https://fonts.googleapis.com/css?family=Lato:100,300,300i,400,500,700,900"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="/font-awesome/css/all.min.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+
+  <body class="has-fixed-nav">
+    <nav class="navigation">
+      <a href="/" class="navigation__logo">
+        <img src="/logo.svg" alt="Weer Logo" />
+        <span>Weer</span>
+      </a>
+    </nav>
+
+    <main class="legal-container">
+      <div class="section legal">
+        <h1>Use weer with AI</h1>
+        <p class="legal__updated">Last updated: November 27, 2026</p>
+
+        <p>
+          Connect Claude, or any other AI app that supports the Model Context
+          Protocol (MCP), to your weer account. Then manage your short links
+          by asking in plain words, for example:
+        </p>
+        <ul>
+          <li>"Shorten github.com/acme/launch as weer.pro/launch-week."</li>
+          <li>"How did my links do this week, and where are the clicks coming from?"</li>
+          <li>"Point my spring sale link to the winter shop."</li>
+          <li>"Which links did I make last year?"</li>
+        </ul>
+        <p>
+          You need a weer account. The connector address is
+          <code>https://weer.pro/mcp</code>.
+        </p>
+
+        <h2>What the AI can do</h2>
+        <table>
+          <thead>
+            <tr><th>Action</th><th>What it does</th><th>Changes your account</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Get your account</td><td>Your email, credits left, username and old usernames</td><td>No</td></tr>
+            <tr><td>Check a code</td><td>Whether a custom or username code is free</td><td>No</td></tr>
+            <tr><td>List links</td><td>Your links, newest first, with search and dates</td><td>No</td></tr>
+            <tr><td>Get link stats</td><td>Clicks, unique visitors, countries, referrers and devices</td><td>No</td></tr>
+            <tr><td>Create a link</td><td>Classic, custom, username, digit or ultra links (uses credits)</td><td>Yes</td></tr>
+            <tr><td>Change where a link points</td><td>A new destination for an existing link (uses a credit)</td><td>Yes</td></tr>
+            <tr><td>Change a link's code</td><td>A new kind of code, like classic to custom (uses a credit)</td><td>Yes</td></tr>
+            <tr><td>Delete a link</td><td>Deletes the link and its stats; this can't be undone</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Connect an app</h2>
+
+        <h3>Claude on the web, desktop and phone</h3>
+        <ol>
+          <li>In Claude, open <strong>Settings → Connectors</strong> and add a custom connector.</li>
+          <li>Paste <code>https://weer.pro/mcp</code> and connect.</li>
+          <li>Sign in to weer, choose what Claude can do, and click <strong>Allow</strong>.</li>
+        </ol>
+        <p>You don't need a key: you sign in to weer instead.</p>
+
+        <h3>Claude Code</h3>
+        <p>Add weer with one command, then sign in:</p>
+        <pre><code>claude mcp add --transport http weer https://weer.pro/mcp</code></pre>
+        <p>
+          In Claude Code, run <code>/mcp</code>, choose <strong>weer</strong>
+          and sign in. Or install the weer plugin, which also adds two skills
+          (choosing the right link type, and link reports):
+        </p>
+        <pre><code>claude plugin marketplace add Cododev-Technology/weer
+claude plugin install weer@weer</code></pre>
+
+        <h3>Cursor and other apps</h3>
+        <p>
+          For apps that can't sign in, create an API key: on weer, open the
+          account menu at the top right, then <strong>Connect to AI</strong>.
+          Choose what the key can do, and paste the setup it shows into your
+          app. The key is shown once, and you can revoke it at any time.
+        </p>
+
+        <h2>Permissions</h2>
+        <p>
+          When you connect an app, you choose what it can do. You can turn
+          any of these off on the sign-in screen:
+        </p>
+        <ul>
+          <li><strong>See your links</strong>: list your links and check codes.</li>
+          <li><strong>Create, change and delete links</strong>: this uses your credits.</li>
+          <li><strong>See your analytics</strong>: read the stats of your links.</li>
+        </ul>
+        <p>
+          The app never gets your password. To disconnect it, open
+          <strong>Connect to AI</strong> and click <strong>Revoke</strong>
+          next to the app.
+        </p>
+
+        <h2>Safety</h2>
+        <ul>
+          <li>
+            Actions that change your account are marked as such, so apps
+            like Claude ask you before running them.
+          </li>
+          <li>
+            Before deleting more than one link, the AI is told to list them
+            and ask you to confirm.
+          </li>
+          <li>
+            <strong>Connect to AI</strong> shows what each connected app did
+            on your account: the links it created, changed or deleted, and
+            any errors.
+          </li>
+          <li>
+            The AI tools are tested with an evaluation suite that includes
+            prompt injection, read-only access and spending credits.
+          </li>
+        </ul>
+
+        <h2>Privacy</h2>
+        <p>
+          weer records each action an AI app takes on your account (which
+          app, which action, its details and the result) so it can show you
+          the activity and keep the service secure. This record is deleted
+          after 90 days. weer never sees what you type to the AI app. The
+          app you connect receives your link data when it runs an action,
+          under its own privacy policy. The details are in our
+          <a href="/privacy">Privacy Policy</a>.
+        </p>
+
+        <h2>Support</h2>
+        <p>
+          Questions or problems: write to
+          <a href="mailto:weer@cododev.ca">weer@cododev.ca</a>.
+        </p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p class="footer__text">
+        Weer is an open-source Node.js project designed by
+        <a
+          href="https://www.cododev.ca"
+          target="_blank"
+          class="button-text button-text--dark"
+          >Cododev Technology</a
+        >
+        and powered by
+        <a
+          href="https://www.npmjs.com/package/cpeak"
+          target="_blank"
+          class="button-text button-text--dark"
+          >Cpeak</a
+        >, and will be used for educational purposes as well. You can follow the
+        project’s development on GitHub and YouTube.
+        <br />
+        To contact us, please reach us at
+        <a href="mailto:weer@cododev.ca" class="button-text button-text--dark"
+          >weer@cododev.ca</a
+        >
+      </p>
+      <div class="footer__bottom">
+        <div class="footer__copyright">
+          Copyright © 2026 Cododev Technology Inc.
+          <a href="/pricing" class="button-text button-text--dark footer__page-link">Pricing</a>
+          <a href="/ai" class="button-text button-text--dark footer__page-link">AI</a>
+          <a href="/terms" class="button-text button-text--dark footer__page-link">Terms</a>
+          <a href="/privacy" class="button-text button-text--dark footer__page-link">Privacy</a>
+        </div>
+        <div class="footer__links">
+          <a
+            href="https://youtu.be/wL3maSWEoh8?si=7o3Jw9RqvHrTAZm2"
+            class="footer__link"
+            target="_blank"
+          >
+            <i class="fa-brands fa-youtube"></i>
+          </a>
+          <a
+            href="https://github.com/agile8118/weer"
+            class="footer__link"
+            target="_blank"
+          >
+            <i class="fa-brands fa-github"></i>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

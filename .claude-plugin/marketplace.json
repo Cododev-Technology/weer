@@ -1,0 +1,15 @@
+{
+  "name": "weer",
+  "description": "Plugins for weer, the URL shortener at weer.pro",
+  "owner": {
+    "name": "Cododev Technology",
+    "url": "https://www.cododev.ca"
+  },
+  "plugins": [
+    {
+      "name": "weer",
+      "source": "./plugins/weer",
+      "description": "Manage your weer short links from Claude Code: create, find, change and delete links, and read their stats."
+    }
+  ]
+}

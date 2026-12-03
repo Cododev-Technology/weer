@@ -78,6 +78,14 @@ const SETUP_TABS: { value: SetupTab; label: string }[] = [
   { value: "key", label: "Key only" },
 ];
 
+type ConnectTab = "claude" | "claudeCode" | "other";
+
+const CONNECT_TABS: { value: ConnectTab; label: string }[] = [
+  { value: "claude", label: "Claude" },
+  { value: "claudeCode", label: "Claude Code" },
+  { value: "other", label: "Cursor & others" },
+];
+
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
 const timeAgo = (date: string) => {
@@ -118,6 +126,7 @@ const AiModal: FC<AiModalProps> = (props) => {
   const [creating, setCreating] = useState(false);
   const [newKey, setNewKey] = useState<{ name: string; key: string } | null>(null);
   const [setupTab, setSetupTab] = useState<SetupTab>("claudeCode");
+  const [connectTab, setConnectTab] = useState<ConnectTab>("claude");
   const [confirmRevoke, setConfirmRevoke] = useState<number | null>(null);
   const [openActivity, setOpenActivity] = useState<number[]>([]);
   const [activity, setActivity] = useState<Record<number, Activity[]>>({});
@@ -207,21 +216,52 @@ const AiModal: FC<AiModalProps> = (props) => {
     return `claude mcp add --transport http weer ${mcpUrl} --header "Authorization: Bearer ${key}"`;
   };
 
-  const steps = [
-    "Create a key on the right",
-    "Paste the command into Claude Code or Cursor",
-    "Ask about your links in plain words",
-  ];
+  const claudeCodeCommand = `claude mcp add --transport http weer ${mcpUrl}`;
+
+  const steps: Record<ConnectTab, string[]> = {
+    claude: [
+      "In Claude, open Settings → Connectors and add a custom connector",
+      "Paste the connector URL below and connect",
+      "Sign in to weer and choose what Claude can do",
+    ],
+    claudeCode: [
+      "Run this command in your terminal",
+      "In Claude Code, run /mcp, choose weer and sign in",
+      "Ask about your links in plain words",
+    ],
+    other: [
+      "Create a key on the right",
+      "Paste the setup it shows into your app",
+      "Ask about your links in plain words",
+    ],
+  };
 
   return (
     <Modal open={props.open} onClose={props.onClose} header="Connect to AI" type="wide">
       <div className="ai-modal">
         <div className="ai-modal__info">
-          <h4 className="ai-modal__heading">How it works</h4>
+          <h4 className="ai-modal__heading">Connect an app</h4>
+          <div className="ai-modal__tabs">
+            {CONNECT_TABS.map((tab) => (
+              <button
+                key={tab.value}
+                type="button"
+                className={
+                  "button-reset ai-modal__tab" +
+                  (connectTab === tab.value ? " ai-modal__tab--active" : "")
+                }
+                onClick={() => setConnectTab(tab.value)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <ol className="ai-modal__steps">
-            {steps.map((step, index) => {
-              const done = index === 0 && newKey !== null;
-              const current = index === 1 && newKey !== null;
+            {steps[connectTab].map((step, index) => {
+              const keyFlow = connectTab === "other" && newKey !== null;
+              const done = index === 0 && keyFlow;
+              const current = index === 1 && keyFlow;
               return (
                 <li
                   key={step}
@@ -239,15 +279,22 @@ const AiModal: FC<AiModalProps> = (props) => {
             })}
           </ol>
 
+          {connectTab === "claudeCode" && (
+            <div className="ai-modal__code">
+              <code>{claudeCodeCommand}</code>
+              <CopyButton text={claudeCodeCommand} />
+            </div>
+          )}
+
+          {connectTab !== "other" && (
+            <p className="ai-modal__hint">No key needed: you sign in to weer instead.</p>
+          )}
+
           <h4 className="ai-modal__heading">Connector URL</h4>
           <div className="ai-modal__code">
             <code>{mcpUrl}</code>
             <CopyButton text={mcpUrl} />
           </div>
-          <p className="ai-modal__hint">
-            For Claude on the web, desktop or phone, add this URL as a custom connector under
-            Connectors and sign in to weer. No key needed.
-          </p>
 
           <h4 className="ai-modal__heading">Try asking</h4>
           {EXAMPLES.map((example) => (

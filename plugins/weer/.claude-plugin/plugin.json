@@ -1,0 +1,14 @@
+{
+  "name": "weer",
+  "displayName": "weer",
+  "version": "1.0.0",
+  "description": "Manage your weer short links from Claude Code: create, find, change and delete links, and read their stats. Adds the weer MCP server (sign in with your weer account) and skills for picking link types and writing link reports.",
+  "author": {
+    "name": "Cododev Technology",
+    "url": "https://www.cododev.ca"
+  },
+  "homepage": "https://weer.pro/ai",
+  "repository": "https://github.com/Cododev-Technology/weer",
+  "license": "ISC",
+  "keywords": ["url-shortener", "short-links", "analytics", "mcp"]
+}

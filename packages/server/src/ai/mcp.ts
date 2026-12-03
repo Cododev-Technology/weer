@@ -6,12 +6,19 @@ import { toolContext } from "./api.js";
 import { runAndAudit } from "./audit.js";
 import { hasScope } from "../lib/api-keys.js";
 
+const INSTRUCTIONS = [
+  "weer is a URL shortener. These tools work on the signed-in user's own weer account: their short links, the click stats of those links, and the account.",
+  "Creating a link uses 1 credit (custom and affix links use 2), and changing a link's destination or code uses 1. get_account shows how many credits are left.",
+  "Link types: classic (6 random characters, permanent), custom (weer.pro/<code>, permanent), affix (weer.pro/<username>/<code>, needs a username, permanent), digit (3 to 5 digits, expires after 2 hours) and ultra (1 or 2 characters, expires after 30 minutes).",
+  "Deleting a link can't be undone and deletes its stats too. Stats leave out bots and link previews, and never identify visitors.",
+].join(" ");
+
 // A new McpServer for every request, answering both the 2025-11-25 and 2026-07-28 protocols
 const mcpHandler = createMcpHandler(
   () => {
     const server = new McpServer(
       { name: "weer", version: "1.0.0" },
-      { capabilities: { tools: {} } }
+      { capabilities: { tools: {} }, instructions: INSTRUCTIONS }
     );
 
     const { scopes } = toolContext.getStore()!;

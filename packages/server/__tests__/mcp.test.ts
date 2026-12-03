@@ -25,9 +25,33 @@ describe("MCP endpoint", () => {
       "delete_link",
     ]);
     assert.strictEqual(tools.list_links.annotations.readOnlyHint, true);
-    assert.strictEqual(tools.create_link.annotations.destructiveHint, false);
+    assert.strictEqual(tools.create_link.annotations.destructiveHint, true);
     assert.strictEqual(tools.delete_link.annotations.destructiveHint, true);
     for (const tool of Object.values<any>(tools)) assert.ok(tool.title, tool.name);
+  });
+
+  it("should send its instructions when a client connects", async () => {
+    const { key } = await createApiKey();
+
+    const res = await request(app)
+      .post("/mcp")
+      .set("Authorization", `Bearer ${key}`)
+      .set("Accept", "application/json, text/event-stream")
+      .send({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: {
+          protocolVersion: "2025-11-25",
+          capabilities: {},
+          clientInfo: { name: "test", version: "1.0" },
+        },
+      });
+
+    const data = res.text.split("\n").find((line) => line.startsWith("data: "));
+    const body = data ? JSON.parse(data.slice(6)) : res.body;
+    assert.match(body.result.instructions, /^weer is a URL shortener\./);
+    assert.match(body.result.instructions, /can't be undone/);
   });
 
   it("should refuse requests without an API key", async () => {

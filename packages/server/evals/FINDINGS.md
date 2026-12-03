@@ -193,6 +193,9 @@ All 20 judge verdicts from trial 1 of the baseline were read next to their trans
   - one reply mentioned a "Credits menu" that may not exist.
 - **The confirmation rule lives only in a description.** MCP elicitation, where the server asks the user through the client, would enforce it at the protocol level.
 - **Host approvals aren't simulated.** Real clients can ask the user before a `destructiveHint` tool runs.
+- **Two changes made after the measured runs, not yet measured:**
+  - The server now sends MCP `instructions` (a short overview of weer: credits, link types, deletes can't be undone). Real clients add these to the model's context, but the eval harness doesn't, so production models get a little more guidance than the evals measured.
+  - `create_link` is now marked `destructiveHint: true`. The harness doesn't pass annotations to the model, so this doesn't change eval results. It does make hosts ask the user before creating a link.
 - **The suite is saturated for Haiku** (100%). Harder cases are needed: longer multi-step tasks, conflicting instructions.
 - **Not done yet:**
   - a cheaper judge (Sonnet 5.5), to be validated against Opus first;

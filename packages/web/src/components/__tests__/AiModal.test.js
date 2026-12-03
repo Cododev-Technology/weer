@@ -40,7 +40,7 @@ describe("connecting to AI", () => {
 
     await respondTo("get", "/ai/keys", { keys: [key] });
 
-    expect(screen.getByText("Claude Code")).toBeInTheDocument();
+    expect(screen.getByText("Claude Code", { selector: "strong" })).toBeInTheDocument();
     expect(screen.getByText("weer_Ab3xK9q…")).toBeInTheDocument();
     expect(screen.getByText(/never used/)).toBeInTheDocument();
   });
@@ -52,8 +52,23 @@ describe("connecting to AI", () => {
       keys: [{ ...key, id: 2, name: "Claude", key_prefix: "", client_id: "https://claude.ai/metadata" }],
     });
 
-    expect(screen.getByText("Claude")).toBeInTheDocument();
+    expect(screen.getByText("Claude", { selector: "strong" })).toBeInTheDocument();
     expect(screen.getByText("connected app · claude.ai")).toBeInTheDocument();
+  });
+
+  it("shows how to connect each kind of app, without a key for Claude", async () => {
+    render(<AiModal open onClose={() => {}} />);
+    await respondTo("get", "/ai/keys", { keys: [] });
+
+    expect(screen.getByText(/add a custom connector/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Claude Code" }));
+    expect(screen.getByText(/^claude mcp add --transport http weer .*\/mcp$/)).toBeInTheDocument();
+    expect(screen.getByText(/No key needed/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cursor & others" }));
+    expect(screen.getByText("Create a key on the right")).toBeInTheDocument();
+    expect(screen.queryByText(/No key needed/)).not.toBeInTheDocument();
   });
 
   it("keeps each key's activity hidden until it's opened", async () => {

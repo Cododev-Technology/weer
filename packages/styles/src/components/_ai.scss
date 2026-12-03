@@ -90,7 +90,7 @@
       font-size: 1.3rem;
       color: #333;
       white-space: pre-wrap;
-      word-break: break-all;
+      overflow-wrap: anywhere;
     }
 
     &--dark {

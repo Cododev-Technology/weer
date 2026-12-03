@@ -278,7 +278,7 @@ const createLink = defineTool({
   }),
   scope: "links:write",
   readOnly: false,
-  destructive: false,
+  destructive: true,
   async run({ url, type, code }) {
     const needsCode = type === "custom" || type === "affix";
     const username = type === "affix" ? await getUsername() : null;

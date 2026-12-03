@@ -126,6 +126,10 @@ app.route("get", "/privacy", (req: Request, res: Response) => {
   res.sendFile(path.join(publicPath, "./privacy.html"), "text/html");
 });
 
+app.route("get", "/ai", (req: Request, res: Response) => {
+  res.sendFile(path.join(publicPath, "./ai.html"), "text/html");
+});
+
 app.route("get", "/reset-password", (req: Request, res: Response) => {
   res.sendFile(path.join(publicPath, "./index.html"), "text/html");
 });
