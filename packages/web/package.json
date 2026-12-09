@@ -9,7 +9,7 @@
     "build": "webpack --mode production"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@paddle/paddle-js": "^1.6.5",
     "@weer/common": "1.0.0",

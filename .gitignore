@@ -38,3 +38,7 @@ AI.plan
 packages/server/src/ai/DIRECTORY.md
 packages/server/src/ai/DEMO.md
 
+
+# Terraform state, local only
+*.tfstate
+*.tfstate.backup

@@ -18,7 +18,7 @@
     "prod": "./env.sh pm2 start ecosystem.config.cjs"
   },
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@aws-sdk/client-ses": "^3.1042.0",

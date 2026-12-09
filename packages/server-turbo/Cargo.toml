@@ -3,7 +3,7 @@ name = "server-turbo"
 version = "1.0.0"
 edition = "2024"
 description = "URL Shortner Application"
-license = "ISC"
+license = "MIT"
 publish = false
 default-run = "index"
 

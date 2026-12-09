@@ -13,5 +13,5 @@
     "prod": "./env.sh pm2 start ecosystem.config.cjs"
   },
   "author": "",
-  "license": "ISC"
+  "license": "MIT"
 }

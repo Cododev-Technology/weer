@@ -1,6 +1,6 @@
 {
   "name": "weer",
-  "description": "URL Shortner Application",
+  "description": "URL Shortener Application",
   "version": "1.0.0",
   "private": true,
   "workspaces": [
@@ -19,5 +19,5 @@
   },
   "repository": "https://github.com/agile8118/weer.git",
   "author": "Cododev Technology",
-  "license": "ISC"
+  "license": "MIT"
 }
