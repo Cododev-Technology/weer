@@ -5,6 +5,7 @@ import Urls from "./Urls";
 import Checkout from "./Checkout";
 import Consent from "./Consent";
 import AiDashboard from "./AiDashboard";
+import AdminDashboard from "./admin/AdminDashboard";
 
 import { AuthProvider } from "../AuthContext";
 import { ModalProvider, useModal } from "../ModalContext";
@@ -26,6 +27,7 @@ const AppContent: React.FC = () => {
   if (window.location.pathname === "/checkout") return <Checkout />;
   if (window.location.pathname === "/oauth/authorize") return <Consent />;
   if (window.location.pathname === "/admin/ai") return <AiDashboard />;
+  if (window.location.pathname === "/admin") return <AdminDashboard />;
 
   return (
     <>

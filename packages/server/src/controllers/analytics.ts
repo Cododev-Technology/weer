@@ -216,7 +216,7 @@ type ExportRow = Record<Column, string | boolean | null>;
 const COLUMN_NAMES = Object.keys(COLUMNS) as Column[];
 
 // One cell of a CSV file
-const csvCell = (value: string | boolean | null): string => {
+export const csvCell = (value: string | boolean | null): string => {
   if (value === null) return "";
   let text = String(value);
 

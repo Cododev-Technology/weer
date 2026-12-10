@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS urls (
 --       But with hash indexes, the write performance will remain consistent regardless of the number of records. Tradeoff is that we can't do range queries, but we don't need that for shortened URLs.
 CREATE INDEX idx_urls_shortened_url_id ON urls USING HASH (shortened_url_id);
 
+CREATE INDEX IF NOT EXISTS idx_urls_user_id ON urls (user_id);
+
 
 -- Ensure a record cannot have the same shortened_url_id more than once if it's not on a username
 CREATE UNIQUE INDEX unique_global_url_code

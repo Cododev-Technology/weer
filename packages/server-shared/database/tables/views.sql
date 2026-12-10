@@ -39,3 +39,5 @@ CREATE TABLE IF NOT EXISTS views (
 -- For the stats of a link (WHERE url_id = $1) and deleting its views. New views land all over it,
 -- so it costs the inserts nothing measurable (757,600 views/s with it, 744,300 without).
 CREATE INDEX IF NOT EXISTS views_url_id ON views (url_id);
+
+CREATE INDEX IF NOT EXISTS views_created_at ON views USING BRIN (created_at);

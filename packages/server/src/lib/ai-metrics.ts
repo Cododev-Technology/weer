@@ -6,7 +6,7 @@ export type Range = keyof typeof RANGES;
 
 const CHANGE_TOOLS = tools.filter((tool) => !tool.readOnly).map((tool) => tool.name);
 
-const EVAL_CLIENT = "weer-evals%";
+export const EVAL_CLIENT = "weer-evals%";
 
 const kept = (alias: string) =>
   `($2::boolean IS FALSE OR ${alias}.client IS NULL OR ${alias}.client NOT LIKE '${EVAL_CLIENT}')`;

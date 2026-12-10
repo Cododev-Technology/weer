@@ -6,9 +6,9 @@ import util from "./util.js";
 // RATE_LIMIT=false turns all of them off (for the load tests)
 
 const USER_LIFETIME_LIMIT = 100;
-const IP_BURST_LIMIT = 10; // per 10 minutes
-const EMAIL_BURST_LIMIT = 3; // per 5 minutes
-const LOGIN_BURST_LIMIT = 5; // per 10 minutes, per email attempted
+export const IP_BURST_LIMIT = 10; // per 10 minutes
+export const EMAIL_BURST_LIMIT = 3; // per 5 minutes
+export const LOGIN_BURST_LIMIT = 5; // per 10 minutes, per email attempted
 
 async function enforceUserLimit(userId: number): Promise<void> {
   const row = await DB.find<{ link_credits: number }>(

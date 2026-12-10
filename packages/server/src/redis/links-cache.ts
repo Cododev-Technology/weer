@@ -2,6 +2,7 @@ import type { LinkType } from "@weer/common";
 import { redis } from "./redis.js";
 import keys from "../config/keys.js";
 import { DB } from "../database/index.js";
+import { countCacheLookup } from "./health.js";
 import type { IUrl } from "../database/types.js";
 
 /**
@@ -22,6 +23,7 @@ const key = (code: string) => `weer:link:${code}`;
 export const get = async (code: string): Promise<IUrl | null> => {
   try {
     const saved = await redis.get(key(code));
+    countCacheLookup(saved !== null);
     if (!saved) return null;
 
     // Saved as "{id} {link_type} {real_url}", see set()

@@ -16,6 +16,7 @@ import Ai from "./controllers/ai.js";
 import OAuth from "./controllers/oauth.js";
 import Admin from "./controllers/admin.js";
 import { handleMcp } from "./ai/mcp.js";
+import { timeRedirects } from "./redis/health.js";
 
 export default (app: Cpeak) => {
   // ------------------------------------------------ //
@@ -31,6 +32,15 @@ export default (app: Cpeak) => {
   app.route("delete", "/ai/keys/:id", middlewares.requireAuth, Ai.revokeKey);
   app.route("get", "/ai/keys/:id/activity", middlewares.requireAuth, Ai.keyActivity);
   app.route("get", "/admin/ai/metrics", middlewares.requireAdmin, Admin.aiDashboardMetrics);
+  app.route("get", "/admin/overview", middlewares.requireAdmin, Admin.getOverview);
+  app.route("get", "/admin/users", middlewares.requireAdmin, Admin.getUsers);
+  app.route("get", "/admin/users/:id", middlewares.requireAdmin, Admin.getUserDetails);
+  app.route("get", "/admin/links", middlewares.requireAdmin, Admin.getLinks);
+  app.route("get", "/admin/links/summary", middlewares.requireAdmin, Admin.getLinksSummary);
+  app.route("get", "/admin/payments", middlewares.requireAdmin, Admin.getPayments);
+  app.route("get", "/admin/health", middlewares.requireAdmin, Admin.getHealth);
+  app.route("get", "/admin/export/users", middlewares.requireAdmin, Admin.exportUsers);
+  app.route("get", "/admin/export/links", middlewares.requireAdmin, Admin.exportLinks);
 
   app.route("get", "/.well-known/oauth-protected-resource", OAuth.protectedResource);
   app.route("get", "/.well-known/oauth-protected-resource/mcp", OAuth.protectedResource);
@@ -193,7 +203,7 @@ export default (app: Cpeak) => {
   app.route("get", "/qr/:id", middlewares.checkUrlOwnership, Url.sendQrCode);
 
   // Redirect to the real url via QR code
-  app.route("get", "/q/:id", Url.redirect);
+  app.route("get", "/q/:id", timeRedirects(Url.redirect));
 
   // Shown before redirecting to a non-whitelisted destination
   app.route("get", "/redirect-warning", Url.redirectWarningPage);
@@ -202,10 +212,10 @@ export default (app: Cpeak) => {
   app.route("get", "/redirect-warning/data", Url.redirectWarningData);
 
   // Redirect to the real url
-  app.route("get", "/:id", Url.redirect);
+  app.route("get", "/:id", timeRedirects(Url.redirect));
 
   // Redirect to the real url (for affix type only)
-  app.route("get", "/:username/:id", Url.redirect);
+  app.route("get", "/:username/:id", timeRedirects(Url.redirect));
 
   // Delete a url record
   app.route("delete", "/url/:id", middlewares.checkUrlOwnership, Url.remove);

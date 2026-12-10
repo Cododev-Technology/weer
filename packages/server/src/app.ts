@@ -148,6 +148,13 @@ app.route("get", "/oauth/authorize", (req: Request, res: Response) => {
   res.sendFile(path.join(publicPath, "./consent.html"), "text/html");
 });
 
+app.route("get", "/admin", async (req: Request, res: Response) => {
+  if (!(await isAdmin(req))) {
+    return res.status(404).sendFile(path.join(publicPath, "./404.html"), "text/html");
+  }
+  res.sendFile(path.join(publicPath, "./admin-home.html"), "text/html");
+});
+
 app.route("get", "/admin/ai", async (req: Request, res: Response) => {
   if (!(await isAdmin(req))) {
     return res.status(404).sendFile(path.join(publicPath, "./404.html"), "text/html");
