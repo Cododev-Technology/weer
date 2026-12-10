@@ -188,17 +188,19 @@ const ClicksChart: FC<ClicksChartProps> = ({
       )}
 
       {/* The same numbers for screen readers */}
-      <table className="u-visually-hidden">
-        <caption>{title} over time</caption>
-        <tbody>
-          {timeline.map((bar) => (
-            <tr key={bar.start}>
-              <th scope="row">{barLabel(bar.start, interval)}</th>
-              <td>{format === formatNumber ? bar.clicks : format(bar.clicks)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="u-visually-hidden">
+        <table>
+          <caption>{title} over time</caption>
+          <tbody>
+            {timeline.map((bar) => (
+              <tr key={bar.start}>
+                <th scope="row">{barLabel(bar.start, interval)}</th>
+                <td>{format === formatNumber ? bar.clicks : format(bar.clicks)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 };
